@@ -43,3 +43,7 @@ npm run typecheck
 ```
 
 Expo SDK 58, Expo Router, zustand with AsyncStorage, react-native-svg and supabase-js. Native folders are generated in CI (`expo prebuild`), so don't commit `ios/`.
+
+### Offline photos
+
+Before running Expo or typechecking a fresh checkout, clone yuhonas/free-exercise-db at revision 1970b4a8326c2e2f65d289aca7f9b7420fddf48e into a sibling directory named photo-source. Run `node scripts/prepare-photos.mjs ../photo-source/exercises`. CI does this automatically. The 1,746 JPEGs are from free-exercise-db (see src/data/EXERCISES_LICENSE.txt). The other 14 movements use schematic diagrams.

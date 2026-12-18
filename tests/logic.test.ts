@@ -169,3 +169,32 @@ test('day streak survives up to 2 rest days in a row', () => {
   assert.equal(lastCall.restLeft, 0);
   assert.equal(dayStreak([day(4)], now).alive, false);
 });
+
+import { LIBRARY } from '../src/lib/exercises';
+import { GEAR, fitsGear } from '../src/lib/gear';
+import { alternativesFor } from '../src/lib/program';
+import { coachingFor } from '../src/lib/coach';
+
+test('guides cover the entire library', () => {
+  assert.equal(LIBRARY.length, 887);
+  for (const e of LIBRARY) {
+    const guide = coachingFor(e);
+    for (const field of Object.values(guide)) assert.ok(field.length, e.id);
+  }
+});
+
+test('generation and swaps respect all 127 equipment combinations and exclusions', () => {
+  for (let mask = 1; mask < 128; mask++) {
+    const gear = GEAR.filter((_,i) => mask & (1 << i));
+    const prefs = {avoid:['Barbell_Squat','Leg_Press'], favourites:['Leg_Press','Cable_Deadlifts']};
+    const p = generateProgram({ daysPerWeek: 6, minutes: 90, gear, equipment:'full_gym', injuries:[], focus:['calves'], goal:'muscle', experience:'1_3y' },prefs);
+    for (const day of p.days) {
+      assert.ok(day.slots.length, gear.join(',')+day.name);
+      for (const s of day.slots) {
+        for (const id of [s.exerciseId,...alternativesFor(s.pattern,p.inputs,prefs)]) {
+          assert.ok(!prefs.avoid.includes(id) && fitsGear(getExercise(id)!,gear),id);
+        }
+      }
+    }
+  }
+});

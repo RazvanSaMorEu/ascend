@@ -3,9 +3,9 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Image } from 'expo-image';
+import { Photo } from '@/ui/guide';
 
-import { imageUrl, searchExercises } from '@/lib/exercises';
+import { searchExercises } from '@/lib/exercises';
 import { GEAR, GEAR_LABEL, type Gear, gearFromAccess } from '@/lib/gear';
 import { fmtWeight } from '@/lib/math';
 import { exerciseHistory } from '@/lib/stats';
@@ -30,7 +30,9 @@ export default function Picker() {
   const workouts = useStore((s) => s.workouts);
   const units = useStore((s) => s.settings.units);
 
-  const results = useMemo(() => searchExercises(q, { muscle, gear }).slice(0, 300), [q, muscle, gear]);
+  const restricted = mode === 'slot' || mode === 'addslot';
+  const allowed = restricted && myGear && myGear.length < GEAR.length ? myGear : GEAR;
+  const results = useMemo(() => searchExercises(q, { muscle, gear: gear.length || allowed.length === GEAR.length ? gear : allowed }), [q, muscle, gear, allowed]);
   const lastMap = useMemo(() => {
     const m = new Map<string, string>();
     for (const e of results.slice(0, 120)) {
@@ -106,9 +108,9 @@ export default function Picker() {
         </ScrollView>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
           {myGear && myGear.length < GEAR.length && (
-            <Chip label="My gear" selected={isMine} color={c.blue} onPress={() => setGear(isMine ? [] : myGear)} />
+            <Chip label="My gear" selected={isMine || (restricted && !gear.length)} color={c.blue} onPress={() => setGear(isMine ? [] : myGear)} />
           )}
-          {GEAR.map((g) => (
+          {allowed.map((g) => (
             <Chip key={g} label={GEAR_LABEL[g]} selected={gear.includes(g)} onPress={() => setGear((x) => (x.includes(g) ? x.filter((y) => y !== g) : [...x, g]))} />
           ))}
         </ScrollView>
@@ -139,13 +141,7 @@ export default function Picker() {
                 backgroundColor: sel ? c.tintSoft : pressed ? c.fill : 'transparent', borderBottomWidth: 1, borderBottomColor: c.separator,
               })}>
               <View style={{ width: 52, height: 52, borderRadius: 26, overflow: 'hidden', backgroundColor: '#E9E9EC', borderWidth: 2, borderColor: sel ? c.tint : c.border }}>
-                {item.images[0] ? (
-                  <Image source={{ uri: imageUrl(item.images[0]) }} style={{ width: '100%', height: '100%' }} contentFit="cover" cachePolicy="disk" recyclingKey={item.id} accessibilityLabel="" />
-                ) : (
-                  <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.card2 }}>
-                    <Icon ios="dumbbell.fill" web="fitness_center" size={20} color={c.text3} />
-                  </View>
-                )}
+                <Photo id={item.id}/>
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <T weight="700" numberOfLines={1}>{item.name}</T>

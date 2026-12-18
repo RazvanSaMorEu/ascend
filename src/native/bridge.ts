@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from 'react';
+import { AppState } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
 
 import { AscendNative } from '../../modules/ascend-native/src';
 import { exerciseName, getExercise } from '@/lib/exercises';
@@ -13,6 +14,13 @@ const DAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 
 /** Keeps the Home/Lock Screen widget and the workout Live Activity in step with the store. iOS only; no-op elsewhere. */
 export function useNativeBridge() {
+  const hydrated = useStore(s => s.hydrated);
+  const [refresh, setRefresh] = useState(0);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', state => { if (state === 'active') setRefresh(v => v + 1); });
+    return () => sub.remove();
+  }, []);
+  const preferences = useStore((s) => s.prefs);
   const workouts = useStore((s) => s.workouts);
   const program = useStore((s) => s.program);
   const profile = useStore((s) => s.profile);
@@ -25,7 +33,7 @@ export function useNativeBridge() {
   // Widget data: recomputed when finished workouts, the program or the profile change.
   const doneKey = useMemo(() => finished(workouts).map((w) => w.id + w.updatedAt).join(','), [workouts]);
   useEffect(() => {
-    if (!AscendNative.available) return;
+    if (!hydrated || !AscendNative.available) return;
     const streak = dayStreak(workouts);
     const days = recentDays(workouts, 7);
     const firstTrained = days.findIndex((d) => d.trained);
@@ -35,7 +43,7 @@ export function useNativeBridge() {
     const day = program?.days[program.nextDayIndex];
     const lifts = (day?.slots ?? []).slice(0, 4).map((s) => {
       const hist = exerciseHistory(workouts, s.exerciseId);
-      const sug = suggest(s.exerciseId, hist, { units, sets: s.sets, repMin: s.repMin, repMax: s.repMax, goal: program?.inputs.goal, deload: !!program?.deloadWeek });
+      const sug = suggest(s.exerciseId, hist, { units, incrementKg: preferences[s.exerciseId]?.incrementKg, sets: s.sets, repMin: s.repMin, repMax: s.repMax, goal: program?.inputs.goal, deload: !!program?.deloadWeek });
       const last = hist[0]?.topKg ?? 0;
       return {
         name: exerciseName(s.exerciseId),
@@ -63,12 +71,12 @@ export function useNativeBridge() {
       updatedAt: Date.now(),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doneKey, program, profile, units, active?.name]);
+  }, [hydrated, refresh, preferences, doneKey, program, profile, units, active?.name]);
 
   // Live Activity: follows the active workout and the rest timer.
   const liveKey = active ? `${active.id}|${progressKey(active)}|${rest?.endsAt ?? 0}` : '';
   useEffect(() => {
-    if (!AscendNative.available) return;
+    if (!hydrated || !AscendNative.available) return;
     if (!active) {
       AscendNative.endActivity();
       return;
@@ -94,7 +102,7 @@ export function useNativeBridge() {
       restLabel: restOn ? rest!.label : undefined,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [liveKey]);
+  }, [hydrated, liveKey]);
 }
 
 function progressKey(w: Workout) {

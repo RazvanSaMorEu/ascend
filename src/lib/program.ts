@@ -29,8 +29,8 @@ const FOCUS_PATTERN: Record<Muscle, Pattern> = {
  * injuries and "never" picks remove from it, favourites and the favour setting reorder it.
  */
 const POOL: Record<Pattern, string[]> = {
-  squat: ['Barbell_Squat', 'Hack_Squat', 'Leg_Press', 'Smith_Machine_Squat', 'Front_Barbell_Squat', 'Goblet_Squat', 'Dumbbell_Squat', 'Split_Squat_with_Dumbbells', 'Narrow_Stance_Hack_Squats', 'Lying_Machine_Squat', 'Smith_Single-Leg_Split_Squat', 'Cable_Deadlifts', 'Dumbbell_Lunges', 'Bodyweight_Squat', 'Bodyweight_Walking_Lunge'],
-  hinge: ['Romanian_Deadlift', 'Barbell_Deadlift', 'Trap_Bar_Deadlift', 'Smith_Machine_Stiff-Legged_Deadlift', 'Stiff-Legged_Dumbbell_Deadlift', 'Pull_Through', 'Good_Morning', 'Hyperextensions_Back_Extensions', 'Glute_Ham_Raise', 'One-Arm_Kettlebell_Swings', 'Kettlebell_One-Legged_Deadlift', 'Band_Good_Morning', 'Single_Leg_Glute_Bridge', 'Natural_Glute_Ham_Raise'],
+  squat: ['Barbell_Squat', 'Hack_Squat', 'Leg_Press', 'Smith_Machine_Squat', 'Front_Barbell_Squat', 'Goblet_Squat', 'Dumbbell_Squat', 'Split_Squat_with_Dumbbells', 'Narrow_Stance_Hack_Squats', 'Lying_Machine_Squat', 'Smith_Single-Leg_Split_Squat', 'Dumbbell_Lunges', 'Bodyweight_Squat', 'Bodyweight_Walking_Lunge'],
+  hinge: ['Romanian_Deadlift', 'Cable_Deadlifts', 'Barbell_Deadlift', 'Trap_Bar_Deadlift', 'Smith_Machine_Stiff-Legged_Deadlift', 'Stiff-Legged_Dumbbell_Deadlift', 'Pull_Through', 'Good_Morning', 'Hyperextensions_Back_Extensions', 'Glute_Ham_Raise', 'One-Arm_Kettlebell_Swings', 'Kettlebell_One-Legged_Deadlift', 'Band_Good_Morning', 'Single_Leg_Glute_Bridge', 'Natural_Glute_Ham_Raise'],
   h_press: ['Barbell_Bench_Press_-_Medium_Grip', 'Dumbbell_Bench_Press', 'Machine_Bench_Press', 'Leverage_Chest_Press', 'Smith_Machine_Bench_Press', 'Cable_Chest_Press', 'Dumbbell_Bench_Press_with_Neutral_Grip', 'Standing_Cable_Chest_Press', 'Dips_-_Chest_Version', 'Pushups', 'Push-Up_Wide'],
   incline_press: ['Incline_Dumbbell_Press', 'Barbell_Incline_Bench_Press_-_Medium_Grip', 'Leverage_Incline_Chest_Press', 'Smith_Machine_Incline_Bench_Press', 'Incline_Cable_Chest_Press', 'Hammer_Grip_Incline_DB_Bench_Press', 'Push-Ups_With_Feet_Elevated'],
   v_press: ['Standing_Military_Press', 'Dumbbell_Shoulder_Press', 'Machine_Shoulder_Military_Press', 'Leverage_Shoulder_Press', 'Smith_Machine_Overhead_Shoulder_Press', 'Seated_Cable_Shoulder_Press', 'Arnold_Dumbbell_Press', 'Cable_Shoulder_Press', 'Two-Arm_Kettlebell_Military_Press', 'Handstand_Push-Ups'],
@@ -116,7 +116,7 @@ function ranked(pattern: Pattern, inputs: ProgramInputs, prefs: PickPrefs = {}):
 function pick(pattern: Pattern, offset: number, inputs: ProgramInputs, prefs?: PickPrefs, used?: Set<string>, top = 3): { id: string; pattern: Pattern } | null {
   for (const p of [pattern, ...(FALLBACK[pattern] ?? [])]) {
     const list = ranked(p, inputs, prefs).filter((id) => !used?.has(id));
-    if (list.length) return { id: list[offset % Math.min(list.length, top)], pattern: p };
+    if (list.length) return { id: prefs?.favourites?.includes(list[0]) ? list[0] : list[offset % Math.min(list.length, top)], pattern: p };
   }
   return null;
 }
@@ -185,14 +185,11 @@ export function generateProgram(inputs: ProgramInputs, prefs: PickPrefs = {}): P
   };
 }
 
-/** Swaps for a slot: same pattern, your gear first, then anything else that trains it. */
+/** Swaps for a slot: same pattern, limited to the chosen gear. */
 export function alternativesFor(pattern: string, inputs: ProgramInputs, prefs: PickPrefs = {}): string[] {
   const p = pattern as Pattern;
   if (!POOL[p]) return [];
-  const mine = ranked(p, inputs, prefs);
-  const banned = new Set([...inputs.injuries.flatMap((i) => AVOID[i]), ...(prefs.avoid ?? [])]);
-  const rest = POOL[p].filter((id) => !mine.includes(id) && !banned.has(id) && getExercise(id));
-  return [...mine, ...rest];
+  return ranked(p, inputs, prefs);
 }
 
 /** Advance after finishing a program day. Every 6th week is a deload. */

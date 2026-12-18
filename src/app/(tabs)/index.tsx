@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Photo } from '@/ui/guide';
 import { exerciseName } from '@/lib/exercises';
 import { fmtClock, fmtVolume, fmtWeight, startOfWeek } from '@/lib/math';
 import { computeRanks, overallRank } from '@/lib/standards';
@@ -21,6 +22,7 @@ export default function Today() {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const profile = useStore((s) => s.profile);
+  const preferences = useStore((s) => s.prefs);
   const workouts = useStore((s) => s.workouts);
   const program = useStore((s) => s.program);
   const units = useStore((s) => s.settings.units);
@@ -55,10 +57,10 @@ export default function Today() {
     if (!nextDay) return [];
     return nextDay.slots.slice(0, 5).map((s) => {
       const hist = exerciseHistory(workouts, s.exerciseId);
-      const sug = suggest(s.exerciseId, hist, { units, sets: s.sets, repMin: s.repMin, repMax: s.repMax, goal: program?.inputs.goal, deload: !!program?.deloadWeek });
+      const sug = suggest(s.exerciseId, hist, { units, incrementKg: preferences[s.exerciseId]?.incrementKg, sets: s.sets, repMin: s.repMin, repMax: s.repMax, goal: program?.inputs.goal, deload: !!program?.deloadWeek });
       return { s, sug, last: hist[0]?.topKg };
     });
-  }, [nextDay, workouts, units, program]);
+  }, [nextDay, workouts, units, program, preferences]);
   const target = program?.inputs.daysPerWeek ?? 3;
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
@@ -115,9 +117,7 @@ export default function Today() {
             {plan.map(({ s, sug, last }, i) => (
               <View key={s.id} style={{ gap: 6, paddingVertical: space.sm, borderTopWidth: i ? 1 : 0, borderTopColor: c.separator }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-                  <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: i === 0 ? c.tint : c.card2, alignItems: 'center', justifyContent: 'center' }}>
-                    <T v="caption" weight="700" color={i === 0 ? c.onTint : c.text2}>{i + 1}</T>
-                  </View>
+                  <Pressable onPress={() => router.push({pathname:'/exercise/[id]', params:{id:s.exerciseId}})}><Photo id={s.exerciseId}/></Pressable>
                   <T v="subhead" weight="700" numberOfLines={1} style={{ flex: 1 }}>{exerciseName(s.exerciseId)}</T>
                   {i === 0 && <Pill label="UP NEXT" />}
                 </View>

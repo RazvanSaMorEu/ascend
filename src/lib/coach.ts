@@ -25,8 +25,8 @@ type Family = {
   c: Coaching;
 };
 
-const SLOW_ECC = 'Lower in 2–3 s, no pause at the top, 1 s up. Control beats speed for growth.';
-const PAUSE_STRETCH = 'Lower in 2–3 s and pause 1 s in the stretch. The stretched position builds the most muscle.';
+const SLOW_ECC = 'Lower in 2–3 s, no pause at the top, 1 s up.';
+const PAUSE_STRETCH = 'Lower in 2–3 s and pause 1 s in the stretch.';
 const SQUEEZE = 'Lift in 1 s, hold the squeeze 1 s, lower in 2–3 s.';
 
 const has = (n: string, ...words: string[]) => words.some((w) => n.includes(w));
@@ -335,7 +335,7 @@ const FAMILIES: Family[] = [
   },
   {
     key: 'vertical_pull',
-    match: (n) => has(n, 'pulldown', 'pull-down', 'pullup', 'pull-up', 'pull up', 'chin-up', 'chin up', ' chin', 'chins', 'muscle up', 'muscle-up', 'rope climb', 'high row'),
+    match: (n) => has(n, 'pulldown', 'pull-down', 'pullup', 'pull-up', 'pull up', 'chin-up', 'chin up',  'chins', 'muscle up', 'muscle-up', 'rope climb', 'high row'),
     c: {
       feel: 'Your lats, wide down the sides of your back. Your arms should feel like hooks.',
       setup: ['Grip just outside shoulder-width. A thumbless grip helps take the biceps out.', 'Thighs locked under the pad on pulldowns.'],
@@ -529,6 +529,7 @@ const EXTRA: Record<string, Partial<Pick<Coaching, 'cues' | 'setup' | 'mistakes'
 };
 
 function familyFor(e: Exercise): Family | null {
+  if (/ab roller|pull.through|hip raise|to chin/i.test(e.name)) return null;
   const n = e.name.toLowerCase();
   for (const f of FAMILIES) if (f.match(n, e)) return f;
   return null;
@@ -536,6 +537,19 @@ function familyFor(e: Exercise): Family | null {
 
 export function coachingFor(e: Exercise): Coaching {
   const fam = familyFor(e);
+  // When the movement varies from a standard lift, prefer its own instructions.
+  const specialized = /turkish|get.up|swings?|flutter|jackknife|shrug|high pulley|iron cross|svend|incline pushdown|back fly|kneeling squat|straight.arm front|pullover|high pull|pull.through|hip raise|ab roller|to chin/i.test(e.name);
+  if (e.steps.length && (!fam || specialized || ['stretch','cardio','olympic','strongman','plyo'].includes(fam.key))) {
+    const endurance = e.category === 'cardio';
+    const stretch = e.category === 'stretching';
+    return {
+      feel: endurance ? 'Keep your breathing and rhythm steady.' : stretch ? 'Aim for gentle tension in a comfortable range.' : 'Focus on control throughout the movement.',
+      setup: [e.steps[0]],
+      cues: e.steps.length > 1 ? e.steps.slice(1) : ['Check your position before each repetition.'],
+      mistakes: [stretch ? 'Forcing the stretch or bouncing.' : 'Losing your starting alignment as you tire.'],
+      tempo: endurance ? 'Choose a pace you can sustain.' : stretch ? 'Move gradually and keep breathing.' : 'Practise the sequence before adding speed or load.',
+    };
+  }
   const base = fam?.c ?? BY_MUSCLE.default;
   const extra = EXTRA[e.id] ?? {};
   const isLift = !['stretching', 'cardio', 'plyometrics'].includes(e.category);

@@ -32,7 +32,7 @@ enum SharedGroup {
   static let candidates: [String] = {
     let ents = profile["Entitlements"] as? [String: Any]
     var groups = (ents?["com.apple.security.application-groups"] as? [String]) ?? []
-    groups.sort { a, b in a.contains("ascend") && !b.contains("ascend") }
+    groups = groups.filter { $0.lowercased().contains("ascend") }
     if !groups.contains(fallback) { groups.append(fallback) }
     return groups
   }()
@@ -60,31 +60,31 @@ enum SharedGroup {
 
   /// Writes the JSON everywhere it can. Returns how many channels took it.
   @discardableResult
-  static func write(_ json: String) -> Int {
+  static func write(_ json: String, receipt: Bool = false) -> Int {
     var ok = 0
     let data = Data(json.utf8)
     for g in granted {
       if let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: g) {
-        if (try? data.write(to: dir.appendingPathComponent(file), options: .atomic)) != nil { ok += 1 }
+        if (try? data.write(to: dir.appendingPathComponent(receipt ? "ascend-receipt" : file), options: .atomic)) != nil { ok += 1 }
       }
-      UserDefaults(suiteName: g)?.set(json, forKey: key)
+      UserDefaults(suiteName: g)?.set(json, forKey: receipt ? "ascend.receipt" : key)
     }
-    if writeKeychain(data) { ok += 1 }
+    if writeKeychain(data, receipt: receipt) { ok += 1 }
     return ok
   }
 
-  private static func keychainQuery() -> [String: Any]? {
+  private static func keychainQuery(_ receipt: Bool = false) -> [String: Any]? {
     guard let group = keychainGroup else { return nil }
     return [
       kSecClass as String: kSecClassGenericPassword,
       kSecAttrService as String: keychainService,
-      kSecAttrAccount as String: key,
+      kSecAttrAccount as String: receipt ? "ascend.receipt" : key,
       kSecAttrAccessGroup as String: group,
     ]
   }
 
-  private static func writeKeychain(_ data: Data) -> Bool {
-    guard var q = keychainQuery() else { return false }
+  private static func writeKeychain(_ data: Data, receipt: Bool) -> Bool {
+    guard var q = keychainQuery(receipt) else { return false }
     let update: [String: Any] = [kSecValueData as String: data]
     var status = SecItemUpdate(q as CFDictionary, update as CFDictionary)
     if status == errSecItemNotFound {
@@ -98,14 +98,14 @@ enum SharedGroup {
   // MARK: - Read
 
   /// Every copy we can see, from any channel.
-  static func readAll() -> [Data] {
+  static func readAll(receipt: Bool = false) -> [Data] {
     var out: [Data] = []
     for g in granted {
       if let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: g),
-         let d = try? Data(contentsOf: dir.appendingPathComponent(file)) { out.append(d) }
-      if let s = UserDefaults(suiteName: g)?.string(forKey: key) { out.append(Data(s.utf8)) }
+         let d = try? Data(contentsOf: dir.appendingPathComponent(receipt ? "ascend-receipt" : file)) { out.append(d) }
+      if let s = UserDefaults(suiteName: g)?.string(forKey: receipt ? "ascend.receipt" : key) { out.append(Data(s.utf8)) }
     }
-    if var q = keychainQuery() {
+    if var q = keychainQuery(receipt) {
       q[kSecReturnData as String] = true
       q[kSecMatchLimit as String] = kSecMatchLimitOne
       var item: CFTypeRef?
@@ -123,6 +123,7 @@ enum SharedGroup {
       kc = SecItemCopyMatching(q as CFDictionary, &item) == errSecSuccess
     }
     return [
+      "receivedAt": readAll(receipt: true).compactMap { Double(String(decoding: $0, as: UTF8.self)) }.max() ?? 0,
       "profileGroups": candidates,
       "grantedGroups": granted,
       "keychainGroup": keychainGroup ?? "",

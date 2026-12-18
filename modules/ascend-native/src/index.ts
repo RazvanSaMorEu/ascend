@@ -17,6 +17,7 @@ export type WidgetStatus = {
   profileGroups: string[];
   grantedGroups: string[];
   keychainGroup: string;
+  receivedAt: number;
   keychainReadable: boolean;
   hasProfile: boolean;
 };

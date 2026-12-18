@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { Photo } from '@/ui/guide';
 import { exerciseName } from '@/lib/exercises';
 import { alternativesFor, PATTERN_LABEL } from '@/lib/program';
 import { gearFromAccess, gearSummary } from '@/lib/gear';
@@ -102,9 +103,7 @@ export default function ProgramScreen() {
               <>
                 {d.slots.map((s) => (
                   <Pressable key={s.id} onPress={() => slotMenu(d.id, s.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 4 }} accessibilityRole="button">
-                    <View style={{ width: 22, height: 22, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: s.tier === 1 ? c.tint : s.tier === 2 ? c.tintSoft : c.fill }}>
-                      <T v="caption" weight="700" color={s.tier === 1 ? c.onTint : c.text}>{s.tier}</T>
-                    </View>
+                    <Photo id={s.exerciseId}/>
                     <View style={{ flex: 1 }}>
                       <T v="subhead" numberOfLines={1}>{exerciseName(s.exerciseId)}</T>
                       <T v="caption" color={c.text2}>{PATTERN_LABEL[s.pattern as keyof typeof PATTERN_LABEL] ?? 'Extra'} · rest {s.restSec}s</T>

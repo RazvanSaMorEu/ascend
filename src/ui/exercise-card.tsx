@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { getExercise } from '@/lib/exercises';
 import { fmtWeight, fromDisplay, toDisplay, warmupSets } from '@/lib/math';
+import { Guide, Photo } from '@/ui/guide';
 import { defaultRange, suggest } from '@/lib/progression';
 import { exerciseHistory } from '@/lib/stats';
 import type { SetType, WorkSet, WorkoutExercise } from '@/lib/types';
@@ -36,15 +37,16 @@ export const ExerciseCard = memo(function ExerciseCard({ workoutId, we, index, c
   const deload = useStore((s) => !!s.program?.deloadWeek);
   const a = useStore.getState();
 
+  const incrementKg = useStore(s => s.prefs[we.exerciseId]?.incrementKg);
   const history = useMemo(() => exerciseHistory(workouts, we.exerciseId, workoutId), [workouts, we.exerciseId, workoutId]);
   const last = history[0];
   const tip = useMemo(() => {
     if (editing) return null;
     const [mn, mx] = defaultRange(ex, goal);
     return suggest(we.exerciseId, history, {
-      units, sets: we.target?.sets, repMin: we.target?.repMin || mn, repMax: we.target?.repMax || mx, goal, deload: deload && !!we.target,
+      units, incrementKg, sets: we.target?.sets, repMin: we.target?.repMin || mn, repMax: we.target?.repMax || mx, goal, deload: deload && !!we.target,
     });
-  }, [editing, ex, goal, we.exerciseId, history, units, we.target, deload]);
+  }, [editing, incrementKg, ex, goal, we.exerciseId, history, units, we.target, deload]);
 
   const load = ex?.load ?? 'weight';
   const timed = load === 'timed' || load === 'cardio';
@@ -113,6 +115,7 @@ export const ExerciseCard = memo(function ExerciseCard({ workoutId, we, index, c
         superset && !superset.last && { borderBottomLeftRadius: 4, borderBottomRightRadius: 4 },
       ]}>
       <View style={styles.head}>
+        <Photo id={we.exerciseId}/>
         <Pressable style={{ flex: 1 }} onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: we.exerciseId } })} accessibilityRole="link">
           {superset?.first && <T v="caption" color={superset.color} weight="700">SUPERSET</T>}
           <T v="headline">{ex?.name ?? we.exerciseId}</T>
@@ -126,6 +129,7 @@ export const ExerciseCard = memo(function ExerciseCard({ workoutId, we, index, c
         <IconButton ios="ellipsis.circle" web="more_horiz" label={`Options for ${ex?.name}`} onPress={menu} size={22} />
       </View>
 
+      {ex && !editing && <Guide key={ex.id} ex={ex} compact/>}
       {tip && (
         <View style={[styles.tip, { backgroundColor: c.card2 }]}>
           <Icon

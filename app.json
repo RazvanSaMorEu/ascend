@@ -17,6 +17,7 @@
         "NSSupportsLiveActivitiesFrequentUpdates": false
       },
       "entitlements": {
+        "keychain-access-groups": ["$(AppIdentifierPrefix)$(CFBundleIdentifier)", "$(AppIdentifierPrefix)app.ascend.shared"],
         "com.apple.security.application-groups": [
           "group.app.ascend.gym"
         ]

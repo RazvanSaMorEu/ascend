@@ -11,6 +11,7 @@ module.exports = (config) => ({
     $widgetBackground: '#0B0B0D',
   },
   entitlements: {
+    'keychain-access-groups': config.ios.entitlements['keychain-access-groups'],
     'com.apple.security.application-groups': config.ios.entitlements['com.apple.security.application-groups'],
   },
 });

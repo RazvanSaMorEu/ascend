@@ -1,9 +1,9 @@
-import { Image } from 'expo-image';
+import { Guide } from '@/ui/guide';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
-import { getExercise, imageUrl } from '@/lib/exercises';
+import { getExercise } from '@/lib/exercises';
 import { fmtVolume, fmtWeight, fromDisplay, toDisplay, weightFor } from '@/lib/math';
 import { exerciseHistory, isWorking } from '@/lib/stats';
 import { MUSCLE_LABEL } from '@/lib/types';
@@ -13,7 +13,7 @@ import { useStore } from '@/store/store';
 import { LineChart, PrBars } from '@/ui/charts';
 import { suggest } from '@/lib/progression';
 import { Card, Chip, Pill, Row, Screen, Section, Segmented, Stat, T } from '@/ui/kit';
-import { radius, space, useColors } from '@/ui/theme';
+import { space, useColors } from '@/ui/theme';
 
 export default function ExerciseDetail() {
   const c = useColors();
@@ -24,18 +24,14 @@ export default function ExerciseDetail() {
   const prefs = useStore((s) => s.prefs[id]);
   const defRest = useStore((s) => s.settings.defaultRestSec);
   const [metric, setMetric] = useState<'e1rm' | 'top' | 'volume'>('e1rm');
-  const [frame, setFrame] = useState(0);
+
   const hist = useMemo(() => exerciseHistory(workouts, id), [workouts, id]);
   const { user } = useAuthUser();
   const goal = useStore((s) => s.program?.inputs.goal);
-  const tip = useMemo(() => (ex && ex.load !== 'cardio' ? suggest(id, hist, { units, goal, incrementKg: prefs?.incrementKg }) : null), [ex, id, hist, units, goal, prefs?.incrementKg]);
+  const plan = useStore(s => s.program);
+  const slot = plan?.days[plan.nextDayIndex]?.slots.find(s => s.exerciseId === id);
+  const tip = useMemo(() => (ex && ex.load !== 'cardio' ? suggest(id, hist, { units, goal, sets:slot?.sets, repMin:slot?.repMin, repMax:slot?.repMax, deload:!!slot && !!plan?.deloadWeek, incrementKg: prefs?.incrementKg }) : null), [ex, id, hist, units, goal, prefs?.incrementKg,slot,plan?.deloadWeek]);
   const lastTop = hist[0]?.topKg ?? 0;
-
-  useEffect(() => {
-    if (!ex?.images.length) return;
-    const t = setInterval(() => setFrame((f) => (f + 1) % ex.images.length), 1200);
-    return () => clearInterval(t);
-  }, [ex?.images.length]);
 
   if (!ex) return <Screen><T>Exercise not found.</T></Screen>;
 
@@ -63,19 +59,11 @@ export default function ExerciseDetail() {
           {ex.mechanic && <Chip label={ex.mechanic} />}
         </View>
 
-        {ex.images.length > 0 && (
-          <Card style={{ padding: 0, overflow: 'hidden' }}>
-            <Image
-              source={{ uri: imageUrl(ex.images[frame]) }}
-              style={{ width: '100%', aspectRatio: 1.4, borderRadius: radius.lg, backgroundColor: c.fill }}
-              contentFit="cover"
-              cachePolicy="disk"
-              transition={200}
-              accessibilityLabel={`${ex.name} demonstration`}
-            />
-          </Card>
-        )}
-
+        <Card><Guide ex={ex} /></Card>
+        <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
+          <Chip label="Favourite" selected={prefs?.favourite} onPress={()=>useStore.getState().setPrefs(id,{ favourite: !prefs?.favourite, avoid:false })}/>
+          <Chip label="Skip in new plans" selected={prefs?.avoid} onPress={()=>useStore.getState().setPrefs(id,{ avoid: !prefs?.avoid, favourite:false })}/>
+        </View>
         {tip && (
           <Card glow={c.tint} style={{ gap: space.md }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

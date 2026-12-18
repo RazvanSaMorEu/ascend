@@ -46,3 +46,6 @@ example
 /ios
 /android
 *.ipa
+
+/src/data/offline/
+/photo-source/

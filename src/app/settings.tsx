@@ -142,14 +142,14 @@ function WidgetSection() {
   const detail = !st
     ? 'Status unavailable'
     : ok
-      ? `Linked via ${st.grantedGroups.length ? `App Group (${st.grantedGroups[0]})` : 'keychain'}`
+      ? st.receivedAt ? 'Last widget data confirmed · ' + new Date(st.receivedAt).toLocaleString() : 'Waiting for the widget to read your data'
       : `Not linked. Profile groups: ${st.profileGroups.join(', ') || 'none'}; keychain: ${st.keychainGroup || 'none'}`;
   return (
     <Section
       title="Widget"
-      footer="If this says not linked, the signing tool removed the shared storage the widget reads from. Screenshot this and send it over."
+      footer="Tap to check again. Both the app and widget need the same shared storage after signing."
     >
-      <Row title={ok ? 'Widget linked' : 'Widget not linked'} subtitle={detail} onPress={() => setSt(AscendNative.widgetStatus())} />
+      <Row title={ok ? st?.receivedAt ? 'Widget receipt' : 'Awaiting widget' : 'Widget not linked'} subtitle={detail} onPress={() => setSt(AscendNative.widgetStatus())} />
     </Section>
   );
 }

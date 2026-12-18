@@ -8,13 +8,14 @@ struct Entry: TimelineEntry {
 }
 
 struct Provider: TimelineProvider {
-  func placeholder(in context: Context) -> Entry { Entry(date: .now, data: .placeholder, empty: false) }
+  func placeholder(in context: Context) -> Entry { Entry(date: .now, data: .placeholder, empty: true) }
   func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) {
     let d = WidgetData.load()
-    completion(Entry(date: .now, data: d ?? .placeholder, empty: d == nil && !context.isPreview))
+    completion(Entry(date: .now, data: d ?? .placeholder, empty: d == nil))
   }
   func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
     let d = WidgetData.load()
+    if let d { SharedGroup.write(String(d.updatedAt), receipt: true) }
     let entry = Entry(date: .now, data: d ?? .placeholder, empty: d == nil)
     // Day state changes at midnight; the app reloads us after every workout.
     let midnight = Calendar.current.startOfDay(for: Date().addingTimeInterval(86_400)).addingTimeInterval(60)
