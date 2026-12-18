@@ -182,8 +182,8 @@ export const ExerciseCard = memo(function ExerciseCard({ workoutId, we, index, c
             onPress={() => a.addSet(workoutId, we.id, 'drop')}
             accessibilityRole="button"
             accessibilityLabel={`Add drop set to ${ex?.name}`}
-            style={({ pressed }) => [styles.addSet, { flex: 0, paddingHorizontal: space.lg, backgroundColor: c.fill, opacity: pressed ? 0.6 : 1 }]}>
-            <T v="subhead" weight="600">+ Drop</T>
+            style={({ pressed }) => [styles.addSet, { flexShrink: 0, flexGrow: 0, minWidth: 84, paddingHorizontal: space.md, backgroundColor: c.fill, opacity: pressed ? 0.6 : 1 }]}>
+            <T v="subhead" weight="600" numberOfLines={1}>+ Drop</T>
           </Pressable>
         )}
       </View>
