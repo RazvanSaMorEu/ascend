@@ -188,7 +188,7 @@ export const ExerciseCard = memo(function ExerciseCard({ workoutId, we, index, c
           </Pressable>
         )}
       </View>
-      {we.note ? <T v="footnote" color={c.text2}>📝 {we.note}</T> : null}
+      {we.note ? <T v="footnote" color={c.text2}>“{we.note}”</T> : null}
     </View>
   );
 });

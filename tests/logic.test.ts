@@ -6,7 +6,7 @@ import { nextStep } from '../src/lib/next-step';
 import { allCandidateIds, generateProgram, advanceProgram } from '../src/lib/program';
 import { suggest } from '../src/lib/progression';
 import { computeRanks, FACTORS, overallRank, rankFromScore, REFERENCE, scoreFor } from '../src/lib/standards';
-import { exerciseHistory, prsInWorkout } from '../src/lib/stats';
+import { dayStreak, exerciseHistory, prsInWorkout } from '../src/lib/stats';
 import { getExercise } from '../src/lib/exercises';
 import type { Workout } from '../src/lib/types';
 
@@ -148,4 +148,24 @@ test('program advances and schedules a deload every 6th week', () => {
   }
   assert.equal(p.weeksCompleted, 12);
   assert.equal(deloads, 2);
+});
+
+test('day streak survives up to 2 rest days in a row', () => {
+  const now = new Date(2026, 5, 20, 18).getTime();
+  const day = (ago: number): Workout => {
+    const t = new Date(2026, 5, 20 - ago, 10).getTime();
+    return { id: `d${ago}`, name: 'D', startedAt: t, endedAt: t + 3600e3, updatedAt: t, exercises: [] };
+  };
+  // trained 0,2,5 days ago (gaps of 1 and 2 rest days) then a 3-day gap before day 9
+  const s = dayStreak([day(0), day(2), day(5), day(9)], now);
+  assert.equal(s.days, 3);
+  assert.equal(s.trainedToday, true);
+  const later = dayStreak([day(2), day(5)], now); // 1 rest day so far today
+  assert.equal(later.alive, true);
+  assert.equal(later.days, 2);
+  assert.equal(later.restLeft, 1);
+  const lastCall = dayStreak([day(3)], now); // two full rest days: must train today
+  assert.equal(lastCall.alive, true);
+  assert.equal(lastCall.restLeft, 0);
+  assert.equal(dayStreak([day(4)], now).alive, false);
 });

@@ -49,7 +49,7 @@ export default function UserProfile() {
         {(data?.s.length ?? 0) > 0 && (
           <Section title="Recent workouts">
             {data!.s.map((s) => (
-              <Row key={s.id} title={s.title} subtitle={`${new Date(s.started_at).toLocaleDateString()} · ${fmtDuration(s.duration_sec)} · ${s.sets} sets${s.prs.length ? ` · 🏆 ${s.prs.length}` : ''}`} value={fmtVolume(s.volume_kg, units)} />
+              <Row key={s.id} title={s.title} subtitle={`${new Date(s.started_at).toLocaleDateString()} · ${fmtDuration(s.duration_sec)} · ${s.sets} sets${s.prs.length ? ` · ${s.prs.length} PR${s.prs.length > 1 ? 's' : ''}` : ''}`} value={fmtVolume(s.volume_kg, units)} />
             ))}
           </Section>
         )}

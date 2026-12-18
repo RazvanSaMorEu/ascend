@@ -129,3 +129,50 @@ export function weeklyVolumeSeries(workouts: Workout[], weeks = 12, now = Date.n
 export function workoutDuration(w: Workout) {
   return ((w.endedAt ?? Date.now()) - w.startedAt) / 1000;
 }
+
+/** Longest-allowed gap of rest days before a day streak breaks. */
+export const STREAK_REST_DAYS = 2;
+
+/**
+ * Day streak: number of training days in the current chain, where up to
+ * STREAK_REST_DAYS rest days in a row keep it alive. `alive` is false once the
+ * chain is broken; `restLeft` is how many more rest days today allows.
+ */
+export function dayStreak(workouts: Workout[], now = Date.now()) {
+  const days = trainingDays(workouts);
+  const step = (ts: number, n: number) => {
+    const d = new Date(ts);
+    d.setDate(d.getDate() + n);
+    return d.getTime();
+  };
+  let cursor = now;
+  let gap = 0;
+  // Leading rest days up to today.
+  while (!days.has(dayKey(cursor)) && gap <= STREAK_REST_DAYS) {
+    gap++;
+    cursor = step(cursor, -1);
+  }
+  if (!days.has(dayKey(cursor))) return { days: 0, alive: false, restLeft: 0, trainedToday: false };
+  const trainedToday = gap === 0;
+  const restLeft = trainedToday ? STREAK_REST_DAYS : STREAK_REST_DAYS - gap + 1;
+  let count = 0;
+  let rest = 0;
+  while (rest <= STREAK_REST_DAYS) {
+    if (days.has(dayKey(cursor))) {
+      count++;
+      rest = 0;
+    } else rest++;
+    cursor = step(cursor, -1);
+  }
+  return { days: count, alive: true, restLeft: Math.max(0, restLeft), trainedToday };
+}
+
+/** Per-day state for the last `n` days ending today: trained, rest (within a live chain), or none. */
+export function recentDays(workouts: Workout[], n = 7, now = Date.now()) {
+  const days = trainingDays(workouts);
+  return Array.from({ length: n }, (_, i) => {
+    const d = new Date(now);
+    d.setDate(d.getDate() - (n - 1 - i));
+    return { ts: d.getTime(), key: dayKey(d.getTime()), trained: days.has(dayKey(d.getTime())) };
+  });
+}

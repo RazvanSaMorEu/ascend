@@ -12,6 +12,7 @@ import { ExerciseCard } from '@/ui/exercise-card';
 import { Button, Card, IconButton, Screen, Stat, T } from '@/ui/kit';
 import { RankBadge } from '@/ui/rank';
 import { useSheet } from '@/ui/sheet';
+import { Mark, Trophy } from '@/ui/art';
 import { space, useColors } from '@/ui/theme';
 
 export default function Session() {
@@ -49,7 +50,7 @@ export default function Session() {
       `${fmtDuration(workoutDuration(w))} · ${fmtVolume(workoutVolume(w), units)} · ${workingSets(w)} sets`,
       '',
       ...w.exercises.map((e) => `${exerciseName(e.exerciseId)}: ${e.sets.filter((s) => s.type !== 'warmup').map((s) => (s.weightKg ? `${fmtWeight(s.weightKg, units, false)}×${s.reps}` : s.reps ? `${s.reps}` : `${s.durationSec}s`)).join(', ')}`),
-      ...(prs.length ? ['', `🏆 ${prs.length} PR${prs.length > 1 ? 's' : ''}`] : []),
+      ...(prs.length ? ['', `${prs.length} PR${prs.length > 1 ? 's' : ''} set`] : []),
       '',
       'Logged with Ascend',
     ];
@@ -78,7 +79,7 @@ export default function Session() {
           <Pop>
             <View style={{ alignItems: 'center', gap: space.md, padding: space.xl, borderRadius: 28, backgroundColor: c.tint, shadowColor: c.tint, shadowOpacity: 0.45, shadowRadius: 28, shadowOffset: { width: 0, height: 8 } }}>
               <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: 'rgba(9,9,11,0.12)', alignItems: 'center', justifyContent: 'center' }}>
-                <T style={{ fontSize: 40, lineHeight: 48 }}>{prs.length ? '🏆' : '💪'}</T>
+                {prs.length ? <Trophy size={52} /> : <Mark size={46} color="#09090B" />}
               </View>
               <T v="largeTitle" color={c.onTint} center>{prs.length ? `${prs.length} new PR${prs.length > 1 ? 's' : ''}` : rankUps.length ? 'Rank up!' : 'Session done'}</T>
               <T v="footnote" color={c.onTint} weight="700" center style={{ opacity: 0.7 }}>
@@ -103,7 +104,7 @@ export default function Session() {
             <Stat label="Volume" value={fmtVolume(workoutVolume(w), units)} />
             <Stat label="Sets" value={String(workingSets(w))} />
           </View>
-          {w.note ? <T v="footnote" color={c.text2}>📝 {w.note}</T> : null}
+          {w.note ? <T v="footnote" color={c.text2}>“{w.note}”</T> : null}
         </Card>
         {prs.length > 0 && (
           <Card>

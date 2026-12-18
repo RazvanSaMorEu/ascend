@@ -6,16 +6,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { exerciseName } from '@/lib/exercises';
 import { fmtClock, fmtVolume, fmtWeight, startOfWeek } from '@/lib/math';
 import { computeRanks, overallRank } from '@/lib/standards';
-import { finished, prsInWorkout, setsPerMuscle, weeklyStreak, workoutVolume } from '@/lib/stats';
+import { dayStreak, exerciseHistory, finished, prsInWorkout, recentDays, setsPerMuscle, workoutVolume } from '@/lib/stats';
+import { suggest } from '@/lib/progression';
 import { MUSCLE_LABEL, MUSCLES } from '@/lib/types';
 import { age, useActiveWorkout, useStore } from '@/store/store';
-import { Button, Card, Icon, ProgressBar, Screen, T } from '@/ui/kit';
-import { Ring } from '@/ui/ring';
+import { Button, Card, Icon, Pill, ProgressBar, Screen, T } from '@/ui/kit';
+import { StreakHero } from '@/ui/streak';
 import { RankBadge } from '@/ui/rank';
 import { useNow } from '@/ui/rest';
+import { Trophy } from '@/ui/art';
 import { space, useColors } from '@/ui/theme';
-
-const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 export default function Today() {
   const c = useColors();
@@ -30,7 +30,8 @@ export default function Today() {
   const done = useMemo(() => finished(workouts), [workouts]);
   const week = startOfWeek(Date.now());
   const thisWeek = done.filter((w) => w.startedAt >= week);
-  const streak = useMemo(() => weeklyStreak(workouts), [workouts]);
+  const dStreak = useMemo(() => dayStreak(workouts), [workouts]);
+  const last7 = useMemo(() => recentDays(workouts, 7), [workouts]);
   const ranks = useMemo(() => computeRanks(workouts, { sex: profile.sex, bodyweightKg: profile.bodyweightKg, age: age(profile) }), [workouts, profile]);
   const overall = overallRank(ranks);
   const muscleSets = useMemo(() => setsPerMuscle(workouts, week), [workouts, week]);
@@ -50,7 +51,14 @@ export default function Today() {
   }, [done, workouts, units]);
 
   const nextDay = program?.days[program.nextDayIndex];
-  const daysTrained = new Set(thisWeek.map((w) => (new Date(w.startedAt).getDay() + 6) % 7));
+  const plan = useMemo(() => {
+    if (!nextDay) return [];
+    return nextDay.slots.slice(0, 5).map((s) => {
+      const hist = exerciseHistory(workouts, s.exerciseId);
+      const sug = suggest(s.exerciseId, hist, { units, sets: s.sets, repMin: s.repMin, repMax: s.repMax, goal: program?.inputs.goal, deload: !!program?.deloadWeek });
+      return { s, sug, last: hist[0]?.topKg };
+    });
+  }, [nextDay, workouts, units, program]);
   const target = program?.inputs.daysPerWeek ?? 3;
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
@@ -89,36 +97,13 @@ export default function Today() {
         </Card>
       )}
 
-      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.xl }}>
-        <Ring value={thisWeek.length / target} size={112} stroke={12}>
-          <T v="largeTitle" tabular>{thisWeek.length}</T>
-          <T v="caption" color={c.text3} weight="700">OF {target}</T>
-        </Ring>
-        <View style={{ flex: 1, gap: space.md }}>
-          <View style={{ gap: space.xs }}>
-            <T v="headline">{thisWeek.length >= target ? 'Week complete' : thisWeek.length === 0 ? 'Fresh week' : `${target - thisWeek.length} to go this week`}</T>
-            <T v="footnote" color={streak > 0 ? c.orange : c.text3} weight="700">{streak > 0 ? `🔥 ${streak}-week streak` : 'Train this week to start a streak'}</T>
-          </View>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            {DAYS.map((d, i) => {
-              const on = daysTrained.has(i);
-              const today = (new Date().getDay() + 6) % 7 === i;
-              return (
-                <View key={i} style={{ alignItems: 'center', gap: space.xs }}>
-                  <View style={{ width: 12, height: 28, borderRadius: 6, backgroundColor: on ? c.tint : c.fill, borderWidth: today && !on ? 1.5 : 0, borderColor: c.text2 }} />
-                  <T v="caption" color={today ? c.text : c.text3} weight="700">{d}</T>
-                </View>
-              );
-            })}
-          </View>
-        </View>
-      </Card>
+      <StreakHero streak={dStreak} days={last7} weekDone={thisWeek.length} weekTarget={target} />
 
       {!active && nextDay && program && (
         <Card style={{ gap: space.lg }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <View style={{ flex: 1, gap: space.xs }}>
-              <T v="caption" color={c.tint} weight="700" style={{ letterSpacing: 1 }}>{program.deloadWeek ? 'DELOAD WEEK · ' : ''}UP NEXT · WEEK {program.weeksCompleted + 1}</T>
+              <T v="caption" color={c.tint} weight="700" style={{ letterSpacing: 1 }}>{program.deloadWeek ? 'DELOAD · ' : ''}TODAY · WEEK {program.weeksCompleted + 1}</T>
               <T v="largeTitle">{nextDay.name}</T>
               <T v="footnote" color={c.text2}>{nextDay.focus} · {nextDay.slots.length} exercises · ~{program.inputs.minutes} min</T>
             </View>
@@ -127,13 +112,25 @@ export default function Today() {
             </Pressable>
           </View>
           <View style={{ gap: space.sm }}>
-            {nextDay.slots.slice(0, 5).map((s, i) => (
-              <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-                <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: i === 0 ? c.tintSoft : c.card2, alignItems: 'center', justifyContent: 'center' }}>
-                  <T v="caption" weight="700" color={i === 0 ? c.tint : c.text2}>{i + 1}</T>
+            {plan.map(({ s, sug, last }, i) => (
+              <View key={s.id} style={{ gap: 6, paddingVertical: space.sm, borderTopWidth: i ? 1 : 0, borderTopColor: c.separator }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+                  <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: i === 0 ? c.tint : c.card2, alignItems: 'center', justifyContent: 'center' }}>
+                    <T v="caption" weight="700" color={i === 0 ? c.onTint : c.text2}>{i + 1}</T>
+                  </View>
+                  <T v="subhead" weight="700" numberOfLines={1} style={{ flex: 1 }}>{exerciseName(s.exerciseId)}</T>
+                  {i === 0 && <Pill label="UP NEXT" />}
                 </View>
-                <T v="subhead" numberOfLines={1} style={{ flex: 1 }}>{exerciseName(s.exerciseId)}</T>
-                <T v="footnote" color={c.text3} weight="700" tabular>{s.sets}×{s.repMin}–{s.repMax}</T>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginLeft: 40 }}>
+                  <T v="footnote" color={c.gold} weight="700" tabular>
+                    {sug.weightKg ? `${fmtWeight(sug.weightKg, units)} × ${sug.reps ?? s.repMin}` : sug.durationSec ? `${sug.durationSec}s` : sug.reps ? `${sug.reps} reps` : `${s.repMin}–${s.repMax} reps`}
+                  </T>
+                  <T v="footnote" color={c.text3} tabular>· {s.sets} sets</T>
+                  {sug.kind === 'increase' && sug.weightKg && last ? <Pill label={`+${fmtWeight(sug.weightKg - last, units)}`} color={c.green} icon={{ ios: 'arrow.up', web: 'arrow_upward' }} /> : null}
+                  {sug.kind === 'reps' && <Pill label="+1 REP" color={c.green} />}
+                  {sug.kind === 'deload' && <Pill label="DELOAD" color={c.blue} />}
+                </View>
+                {i === 0 && sug.kind !== 'first' && <T v="caption" color={c.text2} style={{ marginLeft: 40 }}>{sug.reason}</T>}
               </View>
             ))}
             {nextDay.slots.length > 5 && <T v="footnote" color={c.text3} style={{ marginLeft: 40 }}>+{nextDay.slots.length - 5} more</T>}
@@ -179,7 +176,7 @@ export default function Today() {
           {recentPrs.map((p, i) => (
             <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
               <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c.orangeSoft, alignItems: 'center', justifyContent: 'center' }}>
-                <T v="footnote">🏆</T>
+                <Trophy size={20} />
               </View>
               <T v="subhead" numberOfLines={1} style={{ flex: 1 }}>{p.name}</T>
               <T v="footnote" color={c.tint} weight="700">{p.text}</T>

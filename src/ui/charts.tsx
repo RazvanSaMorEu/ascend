@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 
 import { T } from './kit';
@@ -100,6 +100,34 @@ export function BarChart({ values, labels, height = 120, color, format = (v: num
           );
         })}
       </Svg>
+    </View>
+  );
+}
+
+/** Vertical bars, newest (last) highlighted with a glow; best bar marked. */
+export function PrBars({ values, labels, format, color }: { values: number[]; labels: string[]; format: (v: number) => string; color: string }) {
+  const max = Math.max(1, ...values);
+  const best = values.indexOf(Math.max(...values));
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 10, height: 150, paddingTop: 22 }}>
+      {values.map((v, i) => {
+        const last = i === values.length - 1;
+        return (
+          <View key={i} style={{ flex: 1, maxWidth: 36, alignItems: 'center', gap: 4, height: '100%', justifyContent: 'flex-end' }}>
+            {(last || i === best) && (
+              <Text style={{ fontSize: 12, fontWeight: '800', color: last ? color : '#A1A19B' }} numberOfLines={1}>{format(v)}</Text>
+            )}
+            <View
+              style={{
+                width: '100%', height: `${Math.max(6, (v / max) * 78)}%`, borderRadius: 6,
+                backgroundColor: last ? color : 'rgba(255,255,255,0.12)',
+                shadowColor: color, shadowOpacity: last ? 0.7 : 0, shadowRadius: 12, shadowOffset: { width: 0, height: 0 },
+              }}
+            />
+            <Text style={{ fontSize: 9, color: '#6E6E69', fontWeight: '700' }} numberOfLines={1}>{labels[i]}</Text>
+          </View>
+        );
+      })}
     </View>
   );
 }

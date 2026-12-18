@@ -3,12 +3,14 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { searchExercises } from '@/lib/exercises';
+import { Image } from 'expo-image';
+
+import { imageUrl, searchExercises } from '@/lib/exercises';
 import { fmtWeight } from '@/lib/math';
 import { exerciseHistory } from '@/lib/stats';
 import { MUSCLE_LABEL, MUSCLES, type Exercise } from '@/lib/types';
 import { useStore } from '@/store/store';
-import { Button, Chip, Icon, T } from '@/ui/kit';
+import { Button, Chip, Icon, Pill, T } from '@/ui/kit';
 import { space, useColors } from '@/ui/theme';
 
 const EQUIP = [
@@ -131,16 +133,26 @@ export default function Picker() {
               accessibilityState={multi ? { checked: sel } : undefined}
               style={({ pressed }) => ({
                 flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: 12,
-                backgroundColor: sel ? c.tintSoft : pressed ? c.fill : 'transparent',
+                backgroundColor: sel ? c.tintSoft : pressed ? c.fill : 'transparent', borderBottomWidth: 1, borderBottomColor: c.separator,
               })}>
+              <View style={{ width: 52, height: 52, borderRadius: 26, overflow: 'hidden', backgroundColor: '#E9E9EC', borderWidth: 2, borderColor: sel ? c.tint : c.border }}>
+                {item.images[0] ? (
+                  <Image source={{ uri: imageUrl(item.images[0]) }} style={{ width: '100%', height: '100%' }} contentFit="cover" cachePolicy="disk" recyclingKey={item.id} accessibilityLabel="" />
+                ) : (
+                  <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.card2 }}>
+                    <Icon ios="dumbbell.fill" web="fitness_center" size={20} color={c.text3} />
+                  </View>
+                )}
+              </View>
               <View style={{ flex: 1, gap: 2 }}>
-                <T numberOfLines={1}>{item.name}</T>
+                <T weight="700" numberOfLines={1}>{item.name}</T>
                 <T v="footnote" color={c.text2} numberOfLines={1}>
-                  {MUSCLE_LABEL[item.muscle]} · {item.equipment}{item.custom ? ' · custom' : ''}{last ? ` · ${last}` : ''}
+                  {MUSCLE_LABEL[item.muscle]} · {item.equipment}{item.custom ? ' · custom' : ''}
                 </T>
+                {last ? <T v="footnote" color={c.gold} weight="700" numberOfLines={1}>{last}</T> : null}
               </View>
               {multi && (
-                <Icon ios={sel ? 'checkmark.circle.fill' : 'circle'} web={sel ? 'check_circle' : 'radio_button_unchecked'} size={22} color={sel ? c.tint : c.text3} />
+                sel ? <Pill label="ADDED" icon={{ ios: 'checkmark', web: 'check' }} /> : <Icon ios="plus.circle" web="add_circle" size={24} color={c.text3} />
               )}
             </Pressable>
           );

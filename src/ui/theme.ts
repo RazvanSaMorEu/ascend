@@ -4,9 +4,9 @@
  * Type: 4 sizes (32 / 22 / 16 / 13) × 2 weights (400 / 700). Spacing on the 4/8-pt grid.
  */
 const dark = {
-  bg: '#09090B',
-  card: '#131316',
-  card2: '#1C1C21',
+  bg: '#070708',
+  card: '#121215',
+  card2: '#1B1B20',
   fill: '#26262C',
   text: '#F4F4F0',
   text2: '#A1A19B',
@@ -14,6 +14,8 @@ const dark = {
   separator: '#222227',
   border: 'rgba(255,255,255,0.06)',
   tint: '#C8F53C',
+  tintHi: '#DDFF6E',
+  tintLo: '#A9DB1E',
   tintSoft: 'rgba(200,245,60,0.10)',
   tintGlow: 'rgba(200,245,60,0.35)',
   onTint: '#09090B',
@@ -26,6 +28,9 @@ const dark = {
   orangeSoft: 'rgba(255,170,69,0.12)',
   yellow: '#FFD84A',
   blue: '#6AA8FF',
+  fire: '#FF7A1A',
+  fireHi: '#FFC24A',
+  gold: '#F5C451',
 };
 
 export type Palette = typeof dark;

@@ -13,6 +13,7 @@ import {
 import { useStore } from '@/store/store';
 import { Button, Card, Chip, Empty, Field, Icon, Row, Section, Segmented, T } from '@/ui/kit';
 import { RankBadge } from '@/ui/rank';
+import { Flame, Trophy } from '@/ui/art';
 import { space, useColors } from '@/ui/theme';
 
 type Tab = 'feed' | 'board' | 'challenges';
@@ -78,7 +79,15 @@ export default function Friends() {
   );
 }
 
+// Stored reaction codes stay as before (server schema); they render as Ascend's own drawn icons.
 const EMOJI = ['💪', '🔥', '👏', '🏆'];
+function ReactionIcon({ code, on }: { code: string; on: boolean }) {
+  const col = on ? '#09090B' : '#F4F4F0';
+  if (code === '🔥') return <Flame size={16} />;
+  if (code === '🏆') return <Trophy size={18} />;
+  if (code === '💪') return <Icon ios="dumbbell.fill" web="fitness_center" size={16} color={col} />;
+  return <Icon ios="hands.clap.fill" web="thumb_up" size={16} color={col} />;
+}
 
 function Feed({ meId }: { meId: string }) {
   const c = useColors();
@@ -131,7 +140,7 @@ function FeedCard({ item, meId, units, mine, onReact }: { item: FeedItem; meId: 
       {item.prs.length > 0 && (
         <View style={{ backgroundColor: c.greenSoft, borderRadius: 10, padding: 10, gap: 2 }}>
           {item.prs.slice(0, 4).map((p, i) => (
-            <T key={i} v="footnote" color={c.green} weight="600">🏆 {p.name}: {p.kind === 'reps' ? `${p.value} reps` : p.kind === 'volume' ? fmtVolume(p.value, units) : fmtWeight(p.value, units)}{p.kind === 'e1rm' ? ' est. 1RM' : ''}</T>
+            <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Trophy size={14} /><T v="footnote" color={c.green} weight="600" style={{ flex: 1 }}>{p.name}: {p.kind === 'reps' ? `${p.value} reps` : p.kind === 'volume' ? fmtVolume(p.value, units) : fmtWeight(p.value, units)}{p.kind === 'e1rm' ? ' est. 1RM' : ''}</T></View>
           ))}
         </View>
       )}
@@ -142,7 +151,7 @@ function FeedCard({ item, meId, units, mine, onReact }: { item: FeedItem; meId: 
       </View>
       <View style={{ flexDirection: 'row', gap: 6 }}>
         {EMOJI.map((e) => (
-          <Chip key={e} label={`${e}${counts.get(e) ? ` ${counts.get(e)}` : ''}`} selected={myReaction === e} onPress={() => onReact(myReaction === e ? null : e)} />
+          <Chip key={e} left={<ReactionIcon code={e} on={myReaction === e} />} label={counts.get(e) ? String(counts.get(e)) : ''} selected={myReaction === e} onPress={() => onReact(myReaction === e ? null : e)} />
         ))}
       </View>
     </Card>

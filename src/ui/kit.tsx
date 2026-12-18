@@ -6,6 +6,8 @@ import {
   Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { useStore } from '@/store/store';
 import { radius, space, type, useColors } from './theme';
@@ -92,9 +94,22 @@ export function Section({ title, footer, action, children, style }: { title?: st
   );
 }
 
-export function Card({ children, style, onPress }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
+export function Card({ children, style, onPress, glow }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; glow?: string }) {
   const c = useColors();
-  const inner = <View style={[styles.card, { backgroundColor: c.card, borderColor: c.border }, style]}>{children}</View>;
+  const inner = (
+    <View style={[styles.card, { backgroundColor: c.card, borderColor: glow ? withAlpha(glow, 0.35) : c.border, overflow: 'hidden' }, style]}>
+      {glow && (
+        <LinearGradient
+          colors={[withAlpha(glow, 0.16), withAlpha(glow, 0)]}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 0.7 }}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+      )}
+      {children}
+    </View>
+  );
   if (!onPress) return inner;
   return (
     <Pressable onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] })} accessibilityRole="button">
@@ -143,6 +158,7 @@ export function Button({
   const bg = kind === 'primary' ? c.tint : kind === 'secondary' ? c.card2 : kind === 'destructive' ? c.redSoft : 'transparent';
   const fg = kind === 'primary' ? c.onTint : kind === 'destructive' ? c.red : kind === 'secondary' ? c.text : c.tint;
   const glow = kind === 'primary' && !disabled && !small ? { shadowColor: c.tint, shadowOpacity: 0.35, shadowRadius: 16, shadowOffset: { width: 0, height: 4 } } : null;
+  const grad = kind === 'primary';
   return (
     <Pressable
       onPress={() => {
@@ -156,14 +172,63 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         small && styles.buttonSmall,
-        { backgroundColor: bg, opacity: disabled ? 0.35 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
+        { backgroundColor: grad ? undefined : bg, opacity: disabled ? 0.35 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
         kind === 'secondary' && { borderWidth: 1, borderColor: c.border },
         glow,
         style,
       ]}>
+      {grad && (
+        <LinearGradient
+          colors={[c.tintHi, c.tint, c.tintLo]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={[StyleSheet.absoluteFill, { borderRadius: small ? 999 : radius.lg, borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.45)' }]}
+        />
+      )}
       {icon && <Icon {...icon} size={small ? 15 : 18} color={fg} weight="semibold" />}
       <T v={small ? 'footnote' : 'headline'} color={fg} weight="700">{title}</T>
     </Pressable>
+  );
+}
+
+/** Hex (#RRGGBB) or rgba() → rgba with the given alpha. */
+export function withAlpha(color: string, a: number) {
+  if (color.startsWith('#') && color.length === 7) {
+    const n = parseInt(color.slice(1), 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+  }
+  return color.replace(/rgba?\(([^)]+)\)/, (_m, inner: string) => {
+    const [r, g, b] = inner.split(',').map((x) => x.trim());
+    return `rgba(${r},${g},${b},${a})`;
+  });
+}
+
+/** Small rounded label: "+2.5 kg", "UP NEXT", "Day 1/4". */
+export function Pill({ label, color, icon, outline }: { label: string; color?: string; icon?: { ios: string; web: string }; outline?: boolean }) {
+  const c = useColors();
+  const col = color ?? c.tint;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: outline ? 'transparent' : withAlpha(col, 0.14), borderWidth: 1, borderColor: withAlpha(col, outline ? 0.5 : 0.28) }}>
+      {icon && <Icon {...icon} size={11} color={col} weight="bold" />}
+      <T v="caption" color={col} weight="700" style={{ letterSpacing: 0.6 }}>{label}</T>
+    </View>
+  );
+}
+
+/** Soft radial glow to sit behind a hero element. */
+export function Glow({ color, size = 240, opacity = 0.35, style }: { color: string; size?: number; opacity?: number; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View pointerEvents="none" style={[{ position: 'absolute', width: size, height: size }, style]}>
+      <Svg width={size} height={size}>
+        <Defs>
+          <RadialGradient id="g" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor={color} stopOpacity={opacity} />
+            <Stop offset="1" stopColor={color} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Rect width={size} height={size} fill="url(#g)" />
+      </Svg>
+    </View>
   );
 }
 
@@ -181,7 +246,7 @@ export function IconButton({ ios, web, onPress, label, color, size = 20, style }
   );
 }
 
-export function Chip({ label, selected, onPress, color }: { label: string; selected?: boolean; onPress?: () => void; color?: string }) {
+export function Chip({ label, selected, onPress, color, left }: { label: string; selected?: boolean; onPress?: () => void; color?: string; left?: ReactNode }) {
   const c = useColors();
   return (
     <Pressable
@@ -192,7 +257,8 @@ export function Chip({ label, selected, onPress, color }: { label: string; selec
         styles.chip,
         { backgroundColor: selected ? (color ?? c.tint) : c.card2, borderColor: selected ? (color ?? c.tint) : c.border, opacity: pressed ? 0.7 : 1 },
       ]}>
-      <T v="footnote" color={selected ? c.onTint : c.text} weight="700">{label}</T>
+      {left}
+      {!!label && <T v="footnote" color={selected ? c.onTint : c.text} weight="700">{label}</T>}
     </Pressable>
   );
 }
@@ -293,7 +359,7 @@ export const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, minHeight: 56 },
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, paddingHorizontal: space.xl, minHeight: 56, borderRadius: radius.lg },
   buttonSmall: { minHeight: 40, paddingHorizontal: space.lg, borderRadius: 999 },
-  chip: { paddingHorizontal: space.lg, paddingVertical: space.sm, borderRadius: 999, borderWidth: 1, minHeight: 40, justifyContent: 'center' },
+  chip: { paddingHorizontal: space.lg, paddingVertical: space.sm, borderRadius: 999, borderWidth: 1, minHeight: 40, justifyContent: 'center', alignItems: 'center', flexDirection: 'row', gap: 6 },
   seg: { flexDirection: 'row', borderRadius: radius.md, padding: space.xs, borderWidth: 1 },
   segItem: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: space.sm, borderRadius: 10, minHeight: 36 },
   field: { borderRadius: radius.md, borderWidth: 1, paddingHorizontal: space.lg, paddingVertical: 14, fontSize: 16 },

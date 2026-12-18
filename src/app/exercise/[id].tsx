@@ -10,8 +10,9 @@ import { MUSCLE_LABEL } from '@/lib/types';
 import { useAuthUser, useLoad } from '@/sync/hooks';
 import { liftBoard, profilesByIds } from '@/sync/social';
 import { useStore } from '@/store/store';
-import { LineChart } from '@/ui/charts';
-import { Card, Chip, Row, Screen, Section, Segmented, Stat, T } from '@/ui/kit';
+import { LineChart, PrBars } from '@/ui/charts';
+import { suggest } from '@/lib/progression';
+import { Card, Chip, Pill, Row, Screen, Section, Segmented, Stat, T } from '@/ui/kit';
 import { radius, space, useColors } from '@/ui/theme';
 
 export default function ExerciseDetail() {
@@ -26,6 +27,9 @@ export default function ExerciseDetail() {
   const [frame, setFrame] = useState(0);
   const hist = useMemo(() => exerciseHistory(workouts, id), [workouts, id]);
   const { user } = useAuthUser();
+  const goal = useStore((s) => s.program?.inputs.goal);
+  const tip = useMemo(() => (ex && ex.load !== 'cardio' ? suggest(id, hist, { units, goal, incrementKg: prefs?.incrementKg }) : null), [ex, id, hist, units, goal, prefs?.incrementKg]);
+  const lastTop = hist[0]?.topKg ?? 0;
 
   useEffect(() => {
     if (!ex?.images.length) return;
@@ -68,6 +72,46 @@ export default function ExerciseDetail() {
               cachePolicy="disk"
               transition={200}
               accessibilityLabel={`${ex.name} demonstration`}
+            />
+          </Card>
+        )}
+
+        {tip && (
+          <Card glow={c.tint} style={{ gap: space.md }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <T v="caption" color={c.tint} weight="700" style={{ letterSpacing: 1 }}>TODAY’S TARGET</T>
+              <Pill label={`TARGET ${tip.repMin}–${tip.repMax} REPS`} color={c.text2} outline />
+            </View>
+            {Array.from({ length: tip.sets }, (_, i) => (
+              <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+                <T v="footnote" color={c.text3} weight="700" style={{ width: 44 }}>SET {i + 1}</T>
+                <T v="headline" tabular style={{ flex: 1 }}>
+                  {tip.weightKg ? `${fmtWeight(tip.weightKg, units)} × ${tip.reps ?? tip.repMin}` : tip.durationSec ? `${tip.durationSec}s` : `${tip.reps ?? tip.repMax} reps`}
+                </T>
+                {i === 0 && tip.kind === 'increase' && lastTop > 0 && tip.weightKg ? <Pill label={`+${fmtWeight(tip.weightKg - lastTop, units)}`} color={c.green} /> : null}
+                {i === 0 && tip.kind === 'reps' ? <Pill label="+1 REP" color={c.green} /> : null}
+              </View>
+            ))}
+            <T v="footnote" color={c.text2}>{tip.reason}</T>
+            {hist[0] && (
+              <View style={{ paddingTop: space.sm, borderTopWidth: 1, borderTopColor: c.separator, gap: 2 }}>
+                <T v="caption" color={c.text3} weight="700" style={{ letterSpacing: 1 }}>LAST TIME</T>
+                <T v="footnote" color={c.gold} weight="700">
+                  {hist[0].sets.filter(isWorking).map((s) => (s.weightKg ? `${fmtWeight(s.weightKg, units, false)}×${s.reps ?? 0}` : s.durationSec ? `${s.durationSec}s` : `${s.reps ?? 0}`)).join('  ·  ')}
+                </T>
+              </View>
+            )}
+          </Card>
+        )}
+
+        {weighted && hist.length > 1 && (
+          <Card>
+            <T v="caption" color={c.text3} weight="700" style={{ letterSpacing: 1 }}>EST. 1RM BY SESSION</T>
+            <PrBars
+              values={[...hist].slice(0, 8).reverse().map((h) => toDisplay(h.e1rm, units))}
+              labels={[...hist].slice(0, 8).reverse().map((h) => new Date(h.date).toLocaleDateString(undefined, { day: 'numeric', month: 'numeric' }))}
+              format={(v) => `${Math.round(v)}`}
+              color={c.tint}
             />
           </Card>
         )}

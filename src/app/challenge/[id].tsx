@@ -1,3 +1,4 @@
+import { Medal } from '@/ui/art';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { fmtVolume } from '@/lib/math';
@@ -47,7 +48,8 @@ export default function ChallengeScreen() {
             {data.st.map((s, i) => (
               <Row
                 key={s.user_id}
-                title={`${i === 0 && s.score > 0 ? '🥇' : i === 1 && s.score > 0 ? '🥈' : i === 2 && s.score > 0 ? '🥉' : `${i + 1}.`} ${s.user_id === user?.id ? 'You' : s.display_name || s.username}`}
+                title={`${i < 3 && s.score > 0 ? '' : `${i + 1}. `}${s.user_id === user?.id ? 'You' : s.display_name || s.username}`}
+                left={i < 3 && s.score > 0 ? <Medal place={(i + 1) as 1 | 2 | 3} size={30} /> : undefined}
                 subtitle={`@${s.username}`}
                 value={fmt(s.score)}
                 right={undefined}
