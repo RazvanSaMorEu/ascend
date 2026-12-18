@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { Medal } from '@/ui/art';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
@@ -6,6 +7,7 @@ import { useAuthUser, useLoad } from '@/sync/hooks';
 import { challenges, getChallenge, joinChallenge, leaveChallenge, standings } from '@/sync/social';
 import { useStore } from '@/store/store';
 import { Button, Card, ProgressBar, Row, Screen, Section, T } from '@/ui/kit';
+import { useNow } from '@/ui/rest';
 import { useColors } from '@/ui/theme';
 
 export default function ChallengeScreen() {
@@ -13,18 +15,19 @@ export default function ChallengeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const units = useStore((s) => s.settings.units);
   const { user } = useAuthUser();
-  const { data, error, reload } = useLoad(async () => {
+  const now = useNow(true, 60000);
+  const { data, error, reload } = useLoad(useCallback(async () => {
     const ch = await getChallenge(id);
     const mine = (await challenges()).find((x) => x.id === id);
     const st = mine?.joined ? await standings(id) : [];
     return { ch, joined: !!mine?.joined, st };
-  }, [id]);
+  }, [id]));
   if (error) return <Screen><T color={c.red}>{error}</T></Screen>;
   const ch = data?.ch;
   if (!ch) return <Screen><T color={c.text2}>{data ? 'Challenge not found.' : 'Loading…'}</T></Screen>;
   const start = new Date(ch.starts_at).getTime();
   const end = new Date(ch.ends_at).getTime();
-  const now = Date.now();
+
   const over = now > end;
   const fmt = (v: number) => (ch.metric === 'volume' ? fmtVolume(v, units) : `${Math.round(v)} ${ch.metric}`);
   const max = Math.max(1, ...(data?.st ?? []).map((s) => s.score));

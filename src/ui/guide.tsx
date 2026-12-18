@@ -52,6 +52,7 @@ export function Photo({id,large=false,frame=0}:{id:string;large?:boolean;frame?:
 
 export function Guide({ex,compact=false}:{ex:Exercise;compact?:boolean}) {
   const [open,setOpen]=useState(!compact);
+  const [details,setDetails]=useState(compact);
   const [frame,setFrame]=useState(0);
   const c=useColors();
   const tips=coachingFor(ex);
@@ -65,7 +66,8 @@ export function Guide({ex,compact=false}:{ex:Exercise;compact?:boolean}) {
         </View>
       </>}
       <T v="headline" color={c.tint}>{tips.feel}</T>
-      {([['Setup',tips.setup],['Movement',tips.cues],['Watch for',tips.mistakes],['Tempo',[tips.tempo]]] as const).map(([label,lines])=>
+      {!compact && <Chip label={details?'Hide form tips':'Show form tips'} selected={details} onPress={()=>setDetails(!details)}/>}
+      {details && ([['Setup',tips.setup],['Movement',tips.cues],['Watch for',tips.mistakes],['Tempo',[tips.tempo]]] as const).map(([label,lines])=>
         <View key={label} style={{gap:5}}>
           <T v="caption" weight="700" color={c.text2}>{label.toUpperCase()}</T>
           {lines.map((line,i)=><T v="subhead" key={i}>{line}</T>)}

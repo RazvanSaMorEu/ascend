@@ -180,6 +180,9 @@ test('guides cover the entire library', () => {
   for (const e of LIBRARY) {
     const guide = coachingFor(e);
     for (const field of Object.values(guide)) assert.ok(field.length, e.id);
+    assert.ok(guide.setup[0] !== 'Choose a stable starting position.', e.id);
+    for (const step of e.steps) assert.ok([...guide.setup,...guide.cues].includes(step), e.id);
+    if (e.id === 'Machine_Triceps_Extension') assert.doesNotMatch(guide.cues.join(' '), /behind your head/i);
   }
 });
 

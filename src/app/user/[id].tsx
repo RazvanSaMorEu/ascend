@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
@@ -17,7 +18,7 @@ export default function UserProfile() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const units = useStore((s) => s.settings.units);
   const sheet = useSheet();
-  const { data, error } = useLoad(async () => ({ p: await getProfile(id), s: await userSummaries(id).catch(() => []) }), [id]);
+  const { data, error } = useLoad(useCallback(async () => ({ p: await getProfile(id), s: await userSummaries(id).catch(() => []) }), [id]));
   const p = data?.p;
   if (error) return <Screen><T color={c.red}>{error}</T></Screen>;
   if (!p) return <Screen><T color={c.text2}>{data ? 'Profile not found.' : 'Loading…'}</T></Screen>;

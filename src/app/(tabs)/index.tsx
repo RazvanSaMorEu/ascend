@@ -27,20 +27,21 @@ export default function Today() {
   const program = useStore((s) => s.program);
   const units = useStore((s) => s.settings.units);
   const active = useActiveWorkout();
-  const now = useNow(!!active, 1000);
+  const now = useNow(true, active ? 1000 : 60000);
 
   const done = useMemo(() => finished(workouts), [workouts]);
-  const week = startOfWeek(Date.now());
+  const week = startOfWeek(now);
+  const today = new Date(now).setHours(0,0,0,0);
   const thisWeek = done.filter((w) => w.startedAt >= week);
-  const dStreak = useMemo(() => dayStreak(workouts), [workouts]);
-  const last7 = useMemo(() => recentDays(workouts, 7), [workouts]);
+  const dStreak = useMemo(() => dayStreak(workouts, today), [workouts, today]);
+  const last7 = useMemo(() => recentDays(workouts, 7, today), [workouts, today]);
   const ranks = useMemo(() => computeRanks(workouts, { sex: profile.sex, bodyweightKg: profile.bodyweightKg, age: age(profile) }), [workouts, profile]);
   const overall = overallRank(ranks);
   const muscleSets = useMemo(() => setsPerMuscle(workouts, week), [workouts, week]);
   const recentPrs = useMemo(() => {
     const out: { name: string; text: string; date: number }[] = [];
     for (const w of done.slice(0, 8)) {
-      if (Date.now() - w.startedAt > 21 * 864e5) break;
+      if (today - w.startedAt > 21 * 864e5) break;
       for (const p of prsInWorkout(workouts, w)) {
         out.push({
           name: exerciseName(p.exerciseId),
@@ -50,7 +51,7 @@ export default function Today() {
       }
     }
     return out.slice(0, 5);
-  }, [done, workouts, units]);
+  }, [done, workouts, units, today]);
 
   const nextDay = program?.days[program.nextDayIndex];
   const plan = useMemo(() => {
@@ -118,10 +119,10 @@ export default function Today() {
               <View key={s.id} style={{ gap: 6, paddingVertical: space.sm, borderTopWidth: i ? 1 : 0, borderTopColor: c.separator }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
                   <Pressable onPress={() => router.push({pathname:'/exercise/[id]', params:{id:s.exerciseId}})}><Photo id={s.exerciseId}/></Pressable>
-                  <T v="subhead" weight="700" numberOfLines={1} style={{ flex: 1 }}>{exerciseName(s.exerciseId)}</T>
+                  <T v="subhead" weight="700" numberOfLines={2} style={{ flex: 1 }}>{exerciseName(s.exerciseId)}</T>
                   {i === 0 && <Pill label="UP NEXT" />}
                 </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginLeft: 40 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginLeft: 60 }}>
                   <T v="footnote" color={c.gold} weight="700" tabular>
                     {sug.weightKg ? `${fmtWeight(sug.weightKg, units)} × ${sug.reps ?? s.repMin}` : sug.durationSec ? `${sug.durationSec}s` : sug.reps ? `${sug.reps} reps` : `${s.repMin}–${s.repMax} reps`}
                   </T>
@@ -130,10 +131,10 @@ export default function Today() {
                   {sug.kind === 'reps' && <Pill label="+1 REP" color={c.green} />}
                   {sug.kind === 'deload' && <Pill label="DELOAD" color={c.blue} />}
                 </View>
-                {i === 0 && sug.kind !== 'first' && <T v="caption" color={c.text2} style={{ marginLeft: 40 }}>{sug.reason}</T>}
+                {i === 0 && sug.kind !== 'first' && <T v="caption" color={c.text2} style={{ marginLeft: 60 }}>{sug.reason}</T>}
               </View>
             ))}
-            {nextDay.slots.length > 5 && <T v="footnote" color={c.text3} style={{ marginLeft: 40 }}>+{nextDay.slots.length - 5} more</T>}
+            {nextDay.slots.length > 5 && <T v="footnote" color={c.text3} style={{ marginLeft: 60 }}>+{nextDay.slots.length - 5} more</T>}
           </View>
           <Button title={`Start ${nextDay.name}`} icon={{ ios: 'play.fill', web: 'play_arrow' }} onPress={() => start({ day: nextDay })} />
         </Card>

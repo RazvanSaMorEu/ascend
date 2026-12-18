@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { getExercise } from '@/lib/exercises';
@@ -267,14 +267,11 @@ function NumInput({ value, onCommit, decimals, label, done, small, placeholder }
   const fmt = (v?: number) => (v == null || Number.isNaN(v) ? '' : String(Math.round(v * 100) / 100));
   const [text, setText] = useState(fmt(value));
   const [focused, setFocused] = useState(false);
-  useEffect(() => {
-    if (!focused) setText(fmt(value));
-  }, [value, focused]);
   return (
     <TextInput
-      value={text}
+      value={focused ? text : fmt(value)}
       onChangeText={(t) => setText(t.replace(',', '.').replace(decimals ? /[^0-9.]/g : /[^0-9]/g, ''))}
-      onFocus={() => setFocused(true)}
+      onFocus={() => { setText(fmt(value)); setFocused(true); }}
       onBlur={() => {
         setFocused(false);
         const n = parseFloat(text);

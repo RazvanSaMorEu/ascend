@@ -7,7 +7,7 @@ import { Photo } from '@/ui/guide';
 
 import { searchExercises } from '@/lib/exercises';
 import { GEAR, GEAR_LABEL, type Gear, gearFromAccess } from '@/lib/gear';
-import { fmtWeight } from '@/lib/math';
+import { fmtWeight, uid } from '@/lib/math';
 import { exerciseHistory } from '@/lib/stats';
 import { MUSCLE_LABEL, MUSCLES, type Exercise } from '@/lib/types';
 import { useStore } from '@/store/store';
@@ -57,7 +57,7 @@ export default function Picker() {
     } else if (mode === 'addslot' && p.dayId) {
       const day = a.program?.days.find((d) => d.id === p.dayId);
       if (day) {
-        const id = Math.random().toString(36).slice(2);
+        const id = uid();
         a.updateProgramDay(day.id, { ...day, slots: [...day.slots, { id, pattern: 'custom', exerciseId: ex.id, sets: 3, repMin: 8, repMax: 12, restSec: 90, tier: 3 }] });
       }
     } else {

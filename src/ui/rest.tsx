@@ -48,7 +48,7 @@ export function useRestNotifications() {
 }
 
 export function useNow(active: boolean, ms = 250) {
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!active) return;
     const t = setInterval(() => setNow(Date.now()), ms);

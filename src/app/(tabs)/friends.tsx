@@ -1,4 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
+import { useNow } from '@/ui/rest';
 import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -92,7 +93,7 @@ function ReactionIcon({ code, on }: { code: string; on: boolean }) {
 function Feed({ meId }: { meId: string }) {
   const c = useColors();
   const units = useStore((s) => s.settings.units);
-  const { data, error, loading, reload } = useLoad(() => feed(), []);
+  const { data, error, loading, reload } = useLoad(feed);
   const [local, setLocal] = useState<Record<string, string | null>>({});
   useFocusEffect(useCallback(() => { reload(); }, [reload]));
 
@@ -162,12 +163,13 @@ function Board({ meId }: { meId: string }) {
   const c = useColors();
   const units = useStore((s) => s.settings.units);
   const [metric, setMetric] = useState<'overall' | Muscle | 'volume' | 'streak'>('overall');
-  const board = useLoad(() => leaderboard(), []);
-  const fr = useLoad(() => friendships(), []);
+  const board = useLoad(leaderboard);
+  const fr = useLoad(friendships);
   const [q, setQ] = useState('');
   const [results, setResults] = useState<PublicProfile[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
-  useFocusEffect(useCallback(() => { board.reload(); fr.reload(); }, [board.reload, fr.reload]));
+  const refreshBoard = board.reload, refreshFriends = fr.reload;
+  useFocusEffect(useCallback(() => { refreshBoard(); refreshFriends(); }, [refreshBoard, refreshFriends]));
 
   const sorted = useMemo(() => {
     const list = [...(board.data ?? [])];
@@ -256,9 +258,10 @@ function Board({ meId }: { meId: string }) {
 
 function Challenges() {
   const c = useColors();
-  const { data, error, loading, reload } = useLoad(() => challenges(), []);
+  const now = useNow(true, 60000);
+  const { data, error, loading, reload } = useLoad(challenges);
   useFocusEffect(useCallback(() => { reload(); }, [reload]));
-  const now = Date.now();
+
   const active = (data ?? []).filter((ch) => new Date(ch.ends_at).getTime() >= now);
   const past = (data ?? []).filter((ch) => new Date(ch.ends_at).getTime() < now);
   const metricLabel = { volume: 'Most volume', sessions: 'Most sessions', sets: 'Most hard sets' };

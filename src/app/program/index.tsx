@@ -32,11 +32,12 @@ export default function ProgramScreen() {
     const slot = day.slots.find((s) => s.id === slotId)!;
     const i = day.slots.indexOf(slot);
     const save = (slots: typeof day.slots) => a.updateProgramDay(dayId, { ...day, slots });
-    const alts = alternativesFor(slot.pattern, program.inputs, pickPrefs(a.prefs)).filter((id) => id !== slot.exerciseId).slice(0, 4);
+    const alts = alternativesFor(slot.pattern, program.inputs, pickPrefs(a.prefs)).filter((id) => !day.slots.some(s => s.exerciseId === id)).slice(0, 4);
     sheet.open({
       title: exerciseName(slot.exerciseId),
       message: `${slot.sets} sets × ${slot.repMin}–${slot.repMax}, rest ${slot.restSec}s`,
       actions: [
+        { label: 'Photos and form tips', onPress: () => router.push({ pathname: '/exercise/[id]', params: { id: slot.exerciseId } }) },
         ...alts.map((id) => ({ label: `Swap for ${exerciseName(id)}`, onPress: () => save(day.slots.map((s) => (s.id === slotId ? { ...s, exerciseId: id } : s))) })),
         { label: 'Swap for any exercise…', onPress: () => router.push({ pathname: '/picker', params: { mode: 'slot', dayId, slotId } }) },
         { label: 'One more set', onPress: () => save(day.slots.map((s) => (s.id === slotId ? { ...s, sets: Math.min(8, s.sets + 1) } : s))) },

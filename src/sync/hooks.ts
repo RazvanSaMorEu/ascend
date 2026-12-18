@@ -1,50 +1,46 @@
 import type { User } from '@supabase/supabase-js';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useStore } from '@/store/store';
 import { supa } from './client';
 
 export function useAuthUser() {
   const cloud = useStore((s) => s.cloud);
-  const [user, setUser] = useState<User | null>(null);
-  const [ready, setReady] = useState(false);
+  const [session, setSession] = useState<{cloud: typeof cloud; user: User | null} | null>(null);
   useEffect(() => {
     const c = supa();
-    if (!c) {
-      setUser(null);
-      setReady(true);
-      return;
-    }
-    c.auth.getSession().then(({ data }) => {
-      setUser(data.session?.user ?? null);
-      setReady(true);
+    if (!c) return;
+    const { data } = c.auth.onAuthStateChange((_event, current) => {
+      setSession({cloud, user:current?.user ?? null});
     });
-    const { data } = c.auth.onAuthStateChange((_e, session) => setUser(session?.user ?? null));
     return () => data.subscription.unsubscribe();
   }, [cloud]);
-  return { user, ready, configured: !!cloud };
+  return { user: cloud && session?.cloud === cloud ? session.user : null, ready: !cloud || session?.cloud === cloud, configured: !!cloud };
 }
 
-/** Tiny async loader with reload + error state. */
-export function useLoad<T>(fn: () => Promise<T>, deps: unknown[]) {
+export function useLoad<T>(run: () => Promise<T>) {
+  const request = useRef(0);
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const run = useCallback(fn, deps);
   const reload = useCallback(async () => {
+    const id = ++request.current;
     setLoading(true);
     setError(null);
     try {
-      setData(await run());
+      const result = await run();
+      if (id === request.current) setData(result);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e));
+      if (id === request.current) setError(e instanceof Error ? e.message : String(e));
     } finally {
-      setLoading(false);
+      if (id === request.current) setLoading(false);
     }
   }, [run]);
+  const invalidate = useCallback(() => { request.current += 1; }, []);
   useEffect(() => {
-    reload();
-  }, [reload]);
+    const previous = request.current;
+    queueMicrotask(() => { if (previous === request.current) void reload(); });
+    return invalidate;
+  }, [reload, invalidate]);
   return { data, error, loading, reload };
 }

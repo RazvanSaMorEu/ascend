@@ -61,7 +61,8 @@ export default function Onboarding() {
     }
   }, [step, name, username, bwKg, year]);
 
-  const baselineWorkout = (): Workout | null => {
+  const [previewTime] = useState(() => Date.now());
+  const baselineWorkout = (timestamp: number): Workout | null => {
     const exercises = BASELINE.flatMap((b) => {
       const v = base[b.id];
       const reps = parseInt(v?.r ?? '', 10);
@@ -70,13 +71,13 @@ export default function Onboarding() {
       return [{ id: uid(), exerciseId: b.id, sets: [{ id: uid(), type: 'normal' as const, weightKg: fromDisplay(w || 0, units), reps, done: true }] }];
     });
     if (!exercises.length) return null;
-    const t = Date.now() - 60_000;
-    return { id: uid(), name: 'Starting strength check', startedAt: t, endedAt: t + 1000, bodyweightKg: bwKg, exercises, updatedAt: Date.now() };
+    const t = timestamp - 60_000;
+    return { id: uid(), name: 'Starting strength check', startedAt: t, endedAt: t + 1000, bodyweightKg: bwKg, exercises, updatedAt: timestamp };
   };
 
   const preview = useMemo(() => {
     if (step !== 'done') return null;
-    const w = baselineWorkout();
+    const w = baselineWorkout(previewTime);
     if (!w) return null;
     const ranks = computeRanks([w], { sex, bodyweightKg: bwKg, age: new Date().getFullYear() - year });
     return overallRank(ranks);
@@ -87,7 +88,7 @@ export default function Onboarding() {
     store.setSettings({ units, barKg: units === 'kg' ? 20 : fromDisplay(45, 'lb') });
     store.setProfile({ name: name.trim(), username, sex, birthYear: year, bodyweightKg: bwKg, goal, experience, onboarded: true });
     store.logBodyweight(bwKg);
-    const w = baselineWorkout();
+    const w = baselineWorkout(Date.now());
     if (w) useStore.setState((s) => ({ workouts: [...s.workouts, w] }));
     if (wantProgram) store.setProgram(generateProgram({ daysPerWeek: days, minutes, equipment: accessFromGear(gear), gear, favour, injuries, focus, goal, experience }));
     router.replace('/');

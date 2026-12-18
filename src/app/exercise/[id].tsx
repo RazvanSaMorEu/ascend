@@ -1,6 +1,6 @@
 import { Guide } from '@/ui/guide';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { getExercise } from '@/lib/exercises';
@@ -170,18 +170,6 @@ export default function ExerciseDetail() {
           )}
         </Section>
 
-        {ex.steps.length > 0 && (
-          <Card>
-            <T v="headline">How to</T>
-            {ex.steps.map((s, i) => (
-              <View key={i} style={{ flexDirection: 'row', gap: space.sm }}>
-                <T v="subhead" color={c.text2}>{i + 1}.</T>
-                <T v="subhead" style={{ flex: 1 }}>{s}</T>
-              </View>
-            ))}
-          </Card>
-        )}
-
         {hist.length > 0 && (
           <Section title="History">
             {hist.slice(0, 30).map((h) => (
@@ -204,12 +192,12 @@ export default function ExerciseDetail() {
 
 function FriendsBoard({ exerciseId, meId }: { exerciseId: string; meId: string }) {
   const units = useStore((s) => s.settings.units);
-  const { data } = useLoad(async () => {
+  const { data } = useLoad(useCallback(async () => {
     const rows = await liftBoard(exerciseId);
     const profiles = rows.length ? await profilesByIds(rows.map((r) => r.user_id)) : [];
     const pm = new Map(profiles.map((p) => [p.id, p]));
     return rows.map((r) => ({ ...r, name: r.user_id === meId ? 'You' : pm.get(r.user_id)?.display_name || pm.get(r.user_id)?.username || '?' }));
-  }, [exerciseId, meId]);
+  }, [exerciseId, meId]));
   if (!data || data.length < 2) return null;
   return (
     <Section title="Friends leaderboard · est. 1RM">
