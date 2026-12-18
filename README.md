@@ -1,56 +1,45 @@
-# Welcome to your Expo app 👋
+# Ascend
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A fast, offline-first gym tracker for iPhone, for you and your friends. Log sets in seconds, get told what to lift next, rank every muscle from Iron to Ascendant against real strength standards, and climb with your friends.
 
-## Get started
+## Features
 
-1. Install dependencies
+- **Logging:** pre-filled sets, tap-to-copy previous values, warm-up / drop / failure sets, RIR or RPE, supersets, notes, rest timer with a lock-screen notification, plate and warm-up calculators.
+- **Smart progression:** double progression per exercise, small-plate aware for kg and lb, plateau detection with automatic deloads, and a deload every 6th program week.
+- **Programs:** a quiz builds a 2–6 day plan around your schedule, session length, equipment, injuries and weak muscles. You can swap any exercise or adjust its sets and reps.
+- **Ranks:** 11 muscles × 7 tiers × 3 divisions, scored from your best estimated 1RM relative to bodyweight, sex and age. A body map shows each muscle's tier, and the app tells you the exact lift you need for the next division.
+- **Progress:** PRs (e1RM, weight, volume, reps), charts per exercise, weekly volume, a heatmap, sets per muscle, and bodyweight.
+- **Friends (optional, Supabase):** feed with reactions, leaderboards, a board per lift, challenges, and profiles.
+- **Your data:** stored on the phone, with JSON backup/restore and CSV export.
 
-   ```bash
-   npm install
-   ```
+The 887 exercises come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain).
 
-2. Start the app
+## Install on your iPhone (Sideloadly)
 
-   ```bash
-   npx expo start
-   ```
+1. On GitHub, go to **Actions → iOS unsigned IPA → Run workflow**. It takes about 20 minutes.
+2. Download the `Ascend-ipa` artifact and unzip it to get `Ascend.ipa`.
+3. Open Sideloadly, plug in your iPhone, drop in `Ascend.ipa`, enter your Apple ID and press **Start**.
+4. On the iPhone, go to **Settings → General → VPN & Device Management**, trust your Apple ID, and turn on **Developer Mode** (Settings → Privacy & Security) if you're asked to.
 
-In the output, you'll find options to open the app in a
+**Free Apple ID:** the app stops opening after 7 days. Re-run Sideloadly with the same IPA before then; with the same Apple ID and bundle id your data stays. Sideloadly's auto-refresh can do this for you while your PC is on. Export a backup now and then (You → Settings → Export backup) just in case.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Friends & cloud (optional)
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Open **SQL Editor**, paste in `supabase/schema.sql` and run it.
+3. Under **Authentication → Sign In / Providers → Email**, turn off "Confirm email" if you don't want confirmation mails.
+4. In the app go to **Friends → Set up**, then paste the Project URL and the anon (public) key from **Project Settings → API**.
+5. Everyone in your group uses the same URL and key, creates an account, and adds each other by username.
 
-## Get a fresh project
+Row-level security means friends see only workout summaries, ranks and lift bests, never your full logs. `tests/schema.test.mjs` checks these rules.
 
-When you're ready, run:
+## Develop
 
 ```bash
-npm run reset-project
+npm install
+npm run web        # browser preview on :8095
+npm test           # logic tests and database access-rule tests
+npm run typecheck
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Expo SDK 58, Expo Router, zustand with AsyncStorage, react-native-svg and supabase-js. Native folders are generated in CI (`expo prebuild`), so don't commit `ios/`.

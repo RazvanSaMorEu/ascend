@@ -1,0 +1,304 @@
+import { router } from 'expo-router';
+import { memo, useEffect, useMemo, useState } from 'react';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+
+import { getExercise } from '@/lib/exercises';
+import { fmtWeight, fromDisplay, toDisplay, warmupSets } from '@/lib/math';
+import { defaultRange, suggest } from '@/lib/progression';
+import { exerciseHistory } from '@/lib/stats';
+import type { SetType, WorkSet, WorkoutExercise } from '@/lib/types';
+import { useStore } from '@/store/store';
+import { haptic, Icon, IconButton, T } from './kit';
+import type { useSheet } from './sheet';
+import { radius, space, useColors } from './theme';
+
+const TYPE_LABEL: Record<SetType, string> = { normal: '', warmup: 'W', drop: 'D', failure: 'F' };
+const TYPES: SetType[] = ['normal', 'warmup', 'drop', 'failure'];
+
+type Props = {
+  workoutId: string;
+  we: WorkoutExercise;
+  index: number;
+  count: number;
+  superset?: { color: string; first: boolean; last: boolean };
+  sheet: ReturnType<typeof useSheet>;
+  editing?: boolean; // past workout
+};
+
+export const ExerciseCard = memo(function ExerciseCard({ workoutId, we, index, count, superset, sheet, editing }: Props) {
+  const c = useColors();
+  const ex = getExercise(we.exerciseId);
+  const units = useStore((s) => s.settings.units);
+  const effort = useStore((s) => s.settings.effort);
+  const barKg = useStore((s) => s.settings.barKg);
+  const workouts = useStore((s) => s.workouts);
+  const goal = useStore((s) => s.profile.goal);
+  const deload = useStore((s) => !!s.program?.deloadWeek);
+  const a = useStore.getState();
+
+  const history = useMemo(() => exerciseHistory(workouts, we.exerciseId, workoutId), [workouts, we.exerciseId, workoutId]);
+  const last = history[0];
+  const tip = useMemo(() => {
+    if (editing) return null;
+    const [mn, mx] = defaultRange(ex, goal);
+    return suggest(we.exerciseId, history, {
+      units, sets: we.target?.sets, repMin: we.target?.repMin || mn, repMax: we.target?.repMax || mx, goal, deload: deload && !!we.target,
+    });
+  }, [editing, ex, goal, we.exerciseId, history, units, we.target, deload]);
+
+  const load = ex?.load ?? 'weight';
+  const timed = load === 'timed' || load === 'cardio';
+  let workingNo = 0;
+
+  const menu = () =>
+    sheet.open({
+      title: ex?.name,
+      actions: [
+        { label: 'Exercise details & history', onPress: () => router.push({ pathname: '/exercise/[id]', params: { id: we.exerciseId } }) },
+        { label: 'Replace exercise', onPress: () => router.push({ pathname: '/picker', params: { mode: 'replace', workoutId, weId: we.id } }) },
+        ...(!timed && load === 'weight' && !editing
+          ? [{
+              label: 'Add warm-up sets',
+              onPress: () => {
+                const work = we.sets.find((s) => s.type !== 'warmup')?.weightKg ?? tip?.weightKg;
+                if (!work) return;
+                const step = units === 'kg' ? 2.5 : fromDisplay(5, 'lb');
+                const bar = ex?.equipment === 'barbell' ? barKg : step * 2;
+                a.addWarmups(workoutId, we.id, warmupSets(work, bar, step));
+              },
+            }]
+          : []),
+        { label: we.supersetId ? 'Remove from superset' : 'Superset with next exercise', onPress: () => a.toggleSuperset(workoutId, we.id) },
+        { label: 'Add exercise to this superset', onPress: () => router.push({ pathname: '/picker', params: { mode: 'superset', workoutId, weId: we.id } }) },
+        ...(!editing ? [{ label: `Rest time (${we.restSec ?? a.prefs[we.exerciseId]?.restSec ?? a.settings.defaultRestSec}s)`, onPress: () => restMenu() }] : []),
+        ...(index > 0 ? [{ label: 'Move up', onPress: () => a.moveExercise(workoutId, we.id, -1) }] : []),
+        ...(index < count - 1 ? [{ label: 'Move down', onPress: () => a.moveExercise(workoutId, we.id, 1) }] : []),
+        { label: 'Remove exercise', destructive: true, onPress: () => a.removeExercise(workoutId, we.id) },
+      ],
+    });
+
+  const restMenu = () =>
+    sheet.open({
+      title: 'Rest after each set',
+      actions: [45, 60, 90, 120, 150, 180, 240, 300].map((s) => ({
+        label: s < 60 ? `${s}s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`,
+        selected: (we.restSec ?? a.settings.defaultRestSec) === s,
+        onPress: () => {
+          a.updateExercise(workoutId, we.id, { restSec: s });
+          a.setPrefs(we.exerciseId, { restSec: s });
+        },
+      })),
+    });
+
+  const setMenu = (s: WorkSet) =>
+    sheet.open({
+      title: 'Set type',
+      actions: [
+        ...TYPES.map((t) => ({
+          label: { normal: 'Working set', warmup: 'Warm-up (W)', drop: 'Drop set (D)', failure: 'To failure (F)' }[t],
+          selected: s.type === t,
+          onPress: () => a.updateSet(workoutId, we.id, s.id, { type: t }),
+        })),
+        { label: 'Delete set', destructive: true, onPress: () => a.removeSet(workoutId, we.id, s.id) },
+      ],
+    });
+
+  return (
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: c.card },
+        superset && { borderLeftWidth: 4, borderLeftColor: superset.color },
+        superset && !superset.first && { borderTopLeftRadius: 4, borderTopRightRadius: 4, marginTop: -space.md + 3 },
+        superset && !superset.last && { borderBottomLeftRadius: 4, borderBottomRightRadius: 4 },
+      ]}>
+      <View style={styles.head}>
+        <Pressable style={{ flex: 1 }} onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: we.exerciseId } })} accessibilityRole="link">
+          {superset?.first && <T v="caption" color={superset.color} weight="700">SUPERSET</T>}
+          <T v="headline" color={c.tint}>{ex?.name ?? we.exerciseId}</T>
+          {we.target?.repMin ? (
+            <T v="footnote" color={c.text2}>
+              {we.target.sets} × {timed ? `${we.target.repMin}–${we.target.repMax}s` : `${we.target.repMin}–${we.target.repMax}`}
+              {deload && !editing ? ' · deload' : ''}
+            </T>
+          ) : null}
+        </Pressable>
+        <IconButton ios="ellipsis.circle" web="more_horiz" label={`Options for ${ex?.name}`} onPress={menu} size={22} />
+      </View>
+
+      {tip && (
+        <View style={[styles.tip, { backgroundColor: tip.kind === 'increase' ? c.greenSoft : tip.kind === 'deload' ? c.orangeSoft : c.tintSoft }]}>
+          <Icon
+            ios={tip.kind === 'increase' ? 'arrow.up.circle.fill' : tip.kind === 'deload' ? 'arrow.down.circle.fill' : 'lightbulb.fill'}
+            web={tip.kind === 'increase' ? 'arrow_circle_up' : tip.kind === 'deload' ? 'arrow_circle_down' : 'lightbulb'}
+            size={16}
+            color={tip.kind === 'increase' ? c.green : tip.kind === 'deload' ? c.orange : c.tint}
+          />
+          <T v="footnote" style={{ flex: 1 }}>{tip.reason}</T>
+        </View>
+      )}
+
+      <View style={styles.colHead}>
+        <T v="caption" color={c.text3} style={styles.cSet}>SET</T>
+        <T v="caption" color={c.text3} style={styles.cPrev}>PREVIOUS</T>
+        {!timed && <T v="caption" color={c.text3} style={styles.cIn}>{load === 'bodyweight' ? `+${units}` : units.toUpperCase()}</T>}
+        <T v="caption" color={c.text3} style={styles.cIn}>{timed ? 'SEC' : 'REPS'}</T>
+        {effort !== 'off' && !timed && <T v="caption" color={c.text3} style={styles.cEff}>{effort.toUpperCase()}</T>}
+        <View style={styles.cDone} />
+      </View>
+
+      {we.sets.map((s, i) => {
+        if (s.type !== 'warmup') workingNo++;
+        const prev = last?.sets.filter((x) => x.type === s.type)[s.type === 'warmup' ? i : workingNo - 1];
+        return (
+          <SetRow
+            key={s.id}
+            set={s}
+            label={s.type === 'normal' ? String(workingNo) : TYPE_LABEL[s.type]}
+            prev={prev}
+            timed={timed}
+            bodyweight={load === 'bodyweight'}
+            effort={effort}
+            onLabel={() => setMenu(s)}
+            onChange={(p) => a.updateSet(workoutId, we.id, s.id, p)}
+            onDone={() => {
+              haptic(s.done ? 'light' : 'medium');
+              a.completeSet(workoutId, we.id, s.id);
+            }}
+          />
+        );
+      })}
+
+      <View style={{ flexDirection: 'row', gap: space.sm }}>
+        <Pressable
+          onPress={() => a.addSet(workoutId, we.id)}
+          accessibilityRole="button"
+          accessibilityLabel={`Add set to ${ex?.name}`}
+          style={({ pressed }) => [styles.addSet, { backgroundColor: c.fill, opacity: pressed ? 0.6 : 1 }]}>
+          <T v="subhead" weight="600">+ Add set</T>
+        </Pressable>
+        {!timed && (
+          <Pressable
+            onPress={() => a.addSet(workoutId, we.id, 'drop')}
+            accessibilityRole="button"
+            accessibilityLabel={`Add drop set to ${ex?.name}`}
+            style={({ pressed }) => [styles.addSet, { flex: 0, paddingHorizontal: space.lg, backgroundColor: c.fill, opacity: pressed ? 0.6 : 1 }]}>
+            <T v="subhead" weight="600">+ Drop</T>
+          </Pressable>
+        )}
+      </View>
+      {we.note ? <T v="footnote" color={c.text2}>📝 {we.note}</T> : null}
+    </View>
+  );
+});
+
+function SetRow({
+  set, label, prev, timed, bodyweight, effort, onLabel, onChange, onDone,
+}: {
+  set: WorkSet; label: string; prev?: WorkSet; timed: boolean; bodyweight: boolean; effort: string;
+  onLabel: () => void; onChange: (p: Partial<WorkSet>) => void; onDone: () => void;
+}) {
+  const c = useColors();
+  const units = useStore((s) => s.settings.units);
+  const done = set.done;
+  const prevText = prev
+    ? timed
+      ? `${prev.durationSec ?? 0}s`
+      : `${prev.weightKg ? fmtWeight(prev.weightKg, units, false) + ' × ' : bodyweight ? 'BW × ' : ''}${prev.reps ?? 0}`
+    : '—';
+  const effVal = effort === 'rpe' ? set.rpe : set.rir;
+  return (
+    <View style={[styles.setRow, done && { backgroundColor: c.greenSoft }]}>
+      <Pressable onPress={onLabel} onLongPress={onLabel} accessibilityRole="button" accessibilityLabel={`Set ${label} options`} style={[styles.cSet, styles.setLabel, { backgroundColor: set.type === 'normal' ? c.fill : set.type === 'warmup' ? c.orangeSoft : c.tintSoft }]}>
+        <T v="subhead" weight="700" color={set.type === 'warmup' ? c.orange : set.type === 'normal' ? c.text : c.tint}>{label}</T>
+      </Pressable>
+      <Pressable
+        style={styles.cPrev}
+        onPress={() => prev && onChange(timed ? { durationSec: prev.durationSec } : { weightKg: prev.weightKg, reps: prev.reps })}
+        accessibilityLabel={`Previous ${prevText}, tap to copy`}>
+        <T v="footnote" color={c.text2} numberOfLines={1}>{prevText}</T>
+      </Pressable>
+      {!timed && (
+        <NumInput
+          value={set.weightKg != null ? toDisplay(set.weightKg, units) : undefined}
+          decimals
+          onCommit={(v) => onChange({ weightKg: v == null ? undefined : fromDisplay(v, units) })}
+          label={`Weight set ${label}`}
+          done={done}
+        />
+      )}
+      <NumInput
+        value={timed ? set.durationSec : set.reps}
+        onCommit={(v) => onChange(timed ? { durationSec: v } : { reps: v })}
+        label={`${timed ? 'Seconds' : 'Reps'} set ${label}`}
+        done={done}
+      />
+      {effort !== 'off' && !timed && (
+        <NumInput
+          value={effVal}
+          decimals={effort === 'rpe'}
+          small
+          onCommit={(v) => onChange(effort === 'rpe' ? { rpe: v == null ? undefined : Math.min(10, Math.max(5, v)) } : { rir: v == null ? undefined : Math.min(6, Math.max(0, v)) })}
+          label={`${effort.toUpperCase()} set ${label}`}
+          done={done}
+          placeholder={effort === 'rpe' ? '8' : '2'}
+        />
+      )}
+      <Pressable
+        onPress={onDone}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: done }}
+        accessibilityLabel={`Complete set ${label}`}
+        hitSlop={6}
+        style={[styles.cDone, styles.check, { backgroundColor: done ? c.greenFill : c.fill }]}>
+        <Icon ios="checkmark" web="check" size={16} color={done ? '#FFFFFF' : c.text3} weight="bold" />
+      </Pressable>
+    </View>
+  );
+}
+
+function NumInput({ value, onCommit, decimals, label, done, small, placeholder }: { value?: number; onCommit: (v?: number) => void; decimals?: boolean; label: string; done: boolean; small?: boolean; placeholder?: string }) {
+  const c = useColors();
+  const fmt = (v?: number) => (v == null || Number.isNaN(v) ? '' : String(Math.round(v * 100) / 100));
+  const [text, setText] = useState(fmt(value));
+  const [focused, setFocused] = useState(false);
+  useEffect(() => {
+    if (!focused) setText(fmt(value));
+  }, [value, focused]);
+  return (
+    <TextInput
+      value={text}
+      onChangeText={(t) => setText(t.replace(',', '.').replace(decimals ? /[^0-9.]/g : /[^0-9]/g, ''))}
+      onFocus={() => setFocused(true)}
+      onBlur={() => {
+        setFocused(false);
+        const n = parseFloat(text);
+        onCommit(text === '' || Number.isNaN(n) ? undefined : n);
+      }}
+      selectTextOnFocus
+      keyboardType={decimals ? 'decimal-pad' : 'number-pad'}
+      returnKeyType="done"
+      placeholder={placeholder ?? '–'}
+      placeholderTextColor={c.text3}
+      accessibilityLabel={label}
+      style={[small ? styles.cEff : styles.cIn, styles.input, { backgroundColor: done ? 'transparent' : c.fill, color: c.text }]}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { borderRadius: radius.lg, padding: space.md, gap: space.sm },
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
+  tip: { flexDirection: 'row', gap: 8, alignItems: 'center', padding: 10, borderRadius: 10 },
+  colHead: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 },
+  setRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4, paddingVertical: 4, borderRadius: 10 },
+  cSet: { width: 34, textAlign: 'center' },
+  cPrev: { flex: 1, minWidth: 60 },
+  cIn: { width: 64, textAlign: 'center' },
+  cEff: { width: 44, textAlign: 'center' },
+  cDone: { width: 40, alignItems: 'center' },
+  setLabel: { height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  input: { height: 36, borderRadius: 8, fontSize: 17, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  check: { height: 36, borderRadius: 10, justifyContent: 'center' },
+  addSet: { flex: 1, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+});
