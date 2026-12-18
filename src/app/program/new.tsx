@@ -2,11 +2,13 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
+import { accessFromGear, type Favour, type Gear, gearFromAccess } from '@/lib/gear';
 import { generateProgram } from '@/lib/program';
 import { computeRanks } from '@/lib/standards';
-import type { EquipmentAccess, Goal, Injury, Muscle } from '@/lib/types';
+import type { Goal, Injury, Muscle } from '@/lib/types';
 import { MUSCLE_LABEL, MUSCLES } from '@/lib/types';
-import { age, useStore } from '@/store/store';
+import { age, pickPrefs, useStore } from '@/store/store';
+import { GearPicker } from '@/ui/gear-picker';
 import { Button, Chip, Screen, T } from '@/ui/kit';
 import { space, useColors } from '@/ui/theme';
 
@@ -18,7 +20,9 @@ export default function NewProgram() {
   const prev = existing?.inputs;
   const [days, setDays] = useState(prev?.daysPerWeek ?? 3);
   const [minutes, setMinutes] = useState<30 | 45 | 60 | 90>(prev?.minutes ?? 60);
-  const [equipment, setEquipment] = useState<EquipmentAccess>(prev?.equipment ?? 'full_gym');
+  const [gear, setGear] = useState<Gear[]>(prev?.gear?.length ? prev.gear : gearFromAccess(prev?.equipment ?? 'full_gym'));
+  const [favour, setFavour] = useState<Favour>(prev?.favour ?? 'none');
+  const prefs = useStore((s) => s.prefs);
   const [injuries, setInjuries] = useState<Injury[]>(prev?.injuries ?? []);
   const [goal, setGoal] = useState<Goal>(prev?.goal ?? profile.goal);
   const ranks = useMemo(() => computeRanks(workouts, { sex: profile.sex, bodyweightKg: profile.bodyweightKg, age: age(profile) }), [workouts, profile]);
@@ -27,7 +31,7 @@ export default function NewProgram() {
   const [focus, setFocus] = useState<Muscle[]>(prev?.focus?.length ? prev.focus : autoWeak);
 
   const build = () => {
-    const p = generateProgram({ daysPerWeek: days, minutes, equipment, injuries, focus, goal, experience: profile.experience });
+    const p = generateProgram({ daysPerWeek: days, minutes, equipment: accessFromGear(gear), gear, favour, injuries, focus, goal, experience: profile.experience }, pickPrefs(prefs));
     useStore.getState().setProgram(p);
     router.replace('/program');
   };
@@ -52,12 +56,8 @@ export default function NewProgram() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {([30, 45, 60, 90] as const).map((m) => <Chip key={m} label={`${m}`} selected={minutes === m} onPress={() => setMinutes(m)} />)}
       </View>
-      <T v="headline">Equipment</T>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-        {([['full_gym', 'Full gym'], ['dumbbells', 'Dumbbells only'], ['home', 'Bodyweight / bands']] as const).map(([v, l]) => (
-          <Chip key={v} label={l} selected={equipment === v} onPress={() => setEquipment(v)} />
-        ))}
-      </View>
+      <T v="headline">Gear</T>
+      <GearPicker gear={gear} onGear={setGear} favour={favour} onFavour={setFavour} />
       <T v="headline">Injuries to work around</T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {([['shoulder', 'Shoulder'], ['elbow', 'Elbow'], ['wrist', 'Wrist'], ['lower_back', 'Lower back'], ['knee', 'Knee'], ['hip', 'Hip']] as const).map(([v, l]) => (

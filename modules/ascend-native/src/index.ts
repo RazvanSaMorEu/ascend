@@ -13,9 +13,18 @@ type ActivityPayload = {
   restLabel?: string;
 };
 
+export type WidgetStatus = {
+  profileGroups: string[];
+  grantedGroups: string[];
+  keychainGroup: string;
+  keychainReadable: boolean;
+  hasProfile: boolean;
+};
+
 type Native = {
   appGroup(): string;
-  setWidgetData(json: string): void;
+  setWidgetData(json: string): number;
+  widgetStatus(): WidgetStatus;
   activitiesEnabled(): boolean;
   syncActivity(p: ActivityPayload): Promise<void>;
   endActivity(): Promise<void>;
@@ -25,10 +34,20 @@ const native = Platform.OS === 'ios' ? requireOptionalNativeModule<Native>('Asce
 
 export const AscendNative = {
   available: !!native,
-  setWidgetData(data: unknown) {
+  /** Returns how many storage channels took the data (0 = the widget can't see it). */
+  setWidgetData(data: unknown): number {
     try {
-      native?.setWidgetData(JSON.stringify(data));
-    } catch {}
+      return native?.setWidgetData(JSON.stringify(data)) ?? 0;
+    } catch {
+      return 0;
+    }
+  },
+  widgetStatus(): WidgetStatus | null {
+    try {
+      return native?.widgetStatus() ?? null;
+    } catch {
+      return null;
+    }
   },
   syncActivity(p: ActivityPayload) {
     return native?.syncActivity(p).catch(() => {});

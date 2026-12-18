@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Switch, View } from 'react-native';
 
+import { AscendNative } from '../../modules/ascend-native/src';
 import { exportBackup, exportCsv, importBackup } from '@/lib/backup';
 import { exerciseName } from '@/lib/exercises';
 import { fmtWeight, fromDisplay, toDisplay } from '@/lib/math';
@@ -102,6 +103,8 @@ export default function Settings() {
         </View>
       </Section>
 
+      {AscendNative.available && <WidgetSection />}
+
       <Section title="Your data" footer="Everything is stored on this phone. Back up before deleting the app; sideloaded apps can be removed when the 7-day signature expires if you reinstall wrong.">
         <Row title="Export backup (.json)" onPress={() => exportBackup().catch((e) => setMsg(String(e)))} />
         <Row title="Export all sets (.csv)" onPress={() => exportCsv(exerciseName).catch((e) => setMsg(String(e)))} />
@@ -129,5 +132,24 @@ export default function Settings() {
       {msg && <T v="footnote" color={c.text2}>{msg}</T>}
       {sheet.element}
     </Screen>
+  );
+}
+
+/** Shows whether the Home Screen widget can see the app's data on this install. */
+function WidgetSection() {
+  const [st, setSt] = useState(() => AscendNative.widgetStatus());
+  const ok = !!st && (st.grantedGroups.length > 0 || st.keychainReadable);
+  const detail = !st
+    ? 'Status unavailable'
+    : ok
+      ? `Linked via ${st.grantedGroups.length ? `App Group (${st.grantedGroups[0]})` : 'keychain'}`
+      : `Not linked. Profile groups: ${st.profileGroups.join(', ') || 'none'}; keychain: ${st.keychainGroup || 'none'}`;
+  return (
+    <Section
+      title="Widget"
+      footer="If this says not linked, the signing tool removed the shared storage the widget reads from. Screenshot this and send it over."
+    >
+      <Row title={ok ? 'Widget linked' : 'Widget not linked'} subtitle={detail} onPress={() => setSt(AscendNative.widgetStatus())} />
+    </Section>
   );
 }

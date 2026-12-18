@@ -1,4 +1,5 @@
 import raw from '@/data/exercises.json';
+import { type Gear, gearOf } from './gear';
 import type { Exercise } from './types';
 
 const IMAGE_BASE = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
@@ -38,12 +39,18 @@ export const POPULAR = [
   'Dips_-_Triceps_Version', 'Cable_Crunch', 'Hanging_Leg_Raise', 'Plank', 'Hack_Squat', 'Butterfly',
 ];
 
-export function searchExercises(query: string, filter?: { muscle?: string; equipment?: string }) {
+/** `gear`: show only exercises done with one of these. */
+export function searchExercises(query: string, filter?: { muscle?: string; equipment?: string; gear?: Gear[] }) {
   const q = query.trim().toLowerCase();
   const words = q.split(/\s+/).filter(Boolean);
   const pop = new Map(POPULAR.map((id, i) => [id, i]));
   return allExercises()
     .filter((e) => (!filter?.muscle || e.muscle === filter.muscle) && (!filter?.equipment || e.equipment === filter.equipment))
+    .filter((e) => {
+      if (!filter?.gear?.length) return true;
+      const g = gearOf(e);
+      return !!g && filter.gear.includes(g);
+    })
     .filter((e) => {
       if (!words.length) return true;
       const n = e.name.toLowerCase();

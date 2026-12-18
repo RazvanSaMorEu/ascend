@@ -6,16 +6,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 
 import { imageUrl, searchExercises } from '@/lib/exercises';
+import { GEAR, GEAR_LABEL, type Gear, gearFromAccess } from '@/lib/gear';
 import { fmtWeight } from '@/lib/math';
 import { exerciseHistory } from '@/lib/stats';
 import { MUSCLE_LABEL, MUSCLES, type Exercise } from '@/lib/types';
 import { useStore } from '@/store/store';
 import { Button, Chip, Icon, Pill, T } from '@/ui/kit';
 import { space, useColors } from '@/ui/theme';
-
-const EQUIP = [
-  ['barbell', 'Barbell'], ['dumbbell', 'Dumbbell'], ['machine', 'Machine'], ['cable', 'Cable'], ['bodyweight', 'Bodyweight'], ['kettlebell', 'Kettlebell'], ['band', 'Band'],
-] as const;
 
 export default function Picker() {
   const c = useColors();
@@ -25,12 +22,15 @@ export default function Picker() {
   const multi = mode === 'add';
   const [q, setQ] = useState('');
   const [muscle, setMuscle] = useState<string | undefined>();
-  const [equipment, setEquipment] = useState<string | undefined>();
+  const [gear, setGear] = useState<Gear[]>([]);
+  const program = useStore((s) => s.program);
+  const myGear = program ? (program.inputs.gear?.length ? program.inputs.gear : gearFromAccess(program.inputs.equipment)) : null;
+  const isMine = !!myGear && myGear.length < GEAR.length && myGear.length === gear.length && myGear.every((g) => gear.includes(g));
   const [picked, setPicked] = useState<string[]>([]);
   const workouts = useStore((s) => s.workouts);
   const units = useStore((s) => s.settings.units);
 
-  const results = useMemo(() => searchExercises(q, { muscle, equipment }).slice(0, 300), [q, muscle, equipment]);
+  const results = useMemo(() => searchExercises(q, { muscle, gear }).slice(0, 300), [q, muscle, gear]);
   const lastMap = useMemo(() => {
     const m = new Map<string, string>();
     for (const e of results.slice(0, 120)) {
@@ -105,8 +105,11 @@ export default function Picker() {
           ))}
         </ScrollView>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-          {EQUIP.map(([v, l]) => (
-            <Chip key={v} label={l} selected={equipment === v} onPress={() => setEquipment(equipment === v ? undefined : v)} />
+          {myGear && myGear.length < GEAR.length && (
+            <Chip label="My gear" selected={isMine} color={c.blue} onPress={() => setGear(isMine ? [] : myGear)} />
+          )}
+          {GEAR.map((g) => (
+            <Chip key={g} label={GEAR_LABEL[g]} selected={gear.includes(g)} onPress={() => setGear((x) => (x.includes(g) ? x.filter((y) => y !== g) : [...x, g]))} />
           ))}
         </ScrollView>
       </View>

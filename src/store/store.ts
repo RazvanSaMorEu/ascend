@@ -367,3 +367,12 @@ export const useActiveWorkout = () =>
 export function age(profile: Profile) {
   return new Date().getFullYear() - profile.birthYear;
 }
+
+/** Exercise likes and dislikes, in the shape the program generator takes. */
+export function pickPrefs(prefs: Record<string, ExercisePrefs>) {
+  const entries = Object.entries(prefs);
+  return {
+    avoid: entries.filter(([, p]) => p.avoid).map(([id]) => id),
+    favourites: entries.filter(([, p]) => p.favourite).map(([id]) => id),
+  };
+}

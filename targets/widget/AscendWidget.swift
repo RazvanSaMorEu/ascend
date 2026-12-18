@@ -11,7 +11,7 @@ struct Provider: TimelineProvider {
   func placeholder(in context: Context) -> Entry { Entry(date: .now, data: .placeholder, empty: false) }
   func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) {
     let d = WidgetData.load()
-    completion(Entry(date: .now, data: d ?? .placeholder, empty: false))
+    completion(Entry(date: .now, data: d ?? .placeholder, empty: d == nil && !context.isPreview))
   }
   func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
     let d = WidgetData.load()
@@ -237,12 +237,37 @@ struct RectangularView: View {
   }
 }
 
+/// Shown when the widget cannot read anything the app wrote. Never fake numbers.
+struct SyncView: View {
+  @Environment(\.widgetFamily) var family
+  var body: some View {
+    let reach = SharedGroup.granted.isEmpty ? "No shared App Group" : "Waiting for the app"
+    switch family {
+    case .accessoryInline: Text("Open Ascend to sync")
+    case .accessoryCircular:
+      ZStack { AccessoryWidgetBackground(); Image(systemName: "arrow.triangle.2.circlepath").font(.title3) }
+    case .accessoryRectangular:
+      VStack(alignment: .leading) { Text("Ascend").font(.headline); Text("Open the app to sync").font(.caption) }
+    default:
+      VStack(alignment: .leading, spacing: 6) {
+        Image(systemName: "arrow.triangle.2.circlepath").font(.system(size: 22, weight: .bold)).foregroundStyle(Palette.volt)
+        Spacer(minLength: 0)
+        Text("Open Ascend once").font(.system(size: 15, weight: .bold))
+        Text("Your streak shows here after it syncs.").font(.system(size: 12)).foregroundStyle(Palette.text2)
+        Text(reach).font(.system(size: 10, weight: .semibold)).foregroundStyle(Palette.text3)
+      }
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+  }
+}
+
 struct AscendWidgetView: View {
   @Environment(\.widgetFamily) var family
   let entry: Entry
   var body: some View {
     let d = entry.data
     Group {
+      if entry.empty { SyncView() } else {
       switch family {
       case .systemSmall: SmallView(d: d)
       case .systemMedium: MediumView(d: d)
@@ -253,12 +278,13 @@ struct AscendWidgetView: View {
         Label("\(d.streak)-day streak · \(d.weekDone)/\(d.weekTarget)", systemImage: "flame.fill")
       default: SmallView(d: d)
       }
+      }
     }
     .foregroundStyle(.white)
     .containerBackground(for: .widget) {
       ZStack {
         Palette.bg
-        if d.alive && d.streak > 0 {
+        if !entry.empty && d.alive && d.streak > 0 {
           RadialGradient(colors: [Palette.fire.opacity(0.28), .clear], center: .topLeading, startRadius: 0, endRadius: 220)
         }
       }

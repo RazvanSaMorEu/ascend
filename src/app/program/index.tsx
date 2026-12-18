@@ -4,7 +4,8 @@ import { Pressable, View } from 'react-native';
 
 import { exerciseName } from '@/lib/exercises';
 import { alternativesFor, PATTERN_LABEL } from '@/lib/program';
-import { useActiveWorkout, useStore } from '@/store/store';
+import { gearFromAccess, gearSummary } from '@/lib/gear';
+import { pickPrefs, useActiveWorkout, useStore } from '@/store/store';
 import { Button, Card, Empty, IconButton, Screen, T } from '@/ui/kit';
 import { useSheet } from '@/ui/sheet';
 import { space, useColors } from '@/ui/theme';
@@ -30,7 +31,7 @@ export default function ProgramScreen() {
     const slot = day.slots.find((s) => s.id === slotId)!;
     const i = day.slots.indexOf(slot);
     const save = (slots: typeof day.slots) => a.updateProgramDay(dayId, { ...day, slots });
-    const alts = alternativesFor(slot.pattern, program.inputs).filter((id) => id !== slot.exerciseId).slice(0, 4);
+    const alts = alternativesFor(slot.pattern, program.inputs, pickPrefs(a.prefs)).filter((id) => id !== slot.exerciseId).slice(0, 4);
     sheet.open({
       title: exerciseName(slot.exerciseId),
       message: `${slot.sets} sets × ${slot.repMin}–${slot.repMax}, rest ${slot.restSec}s`,
@@ -42,6 +43,14 @@ export default function ProgramScreen() {
         { label: 'Rep range: lower (heavier)', onPress: () => save(day.slots.map((s) => (s.id === slotId ? { ...s, repMin: Math.max(3, s.repMin - 2), repMax: Math.max(5, s.repMax - 2) } : s))) },
         { label: 'Rep range: higher (lighter)', onPress: () => save(day.slots.map((s) => (s.id === slotId ? { ...s, repMin: s.repMin + 2, repMax: s.repMax + 2 } : s))) },
         ...(i > 0 ? [{ label: 'Move up', onPress: () => { const l = [...day.slots]; [l[i - 1], l[i]] = [l[i], l[i - 1]]; save(l); } }] : []),
+        {
+          label: a.prefs[slot.exerciseId]?.favourite ? 'Unmark favourite' : 'Mark as favourite (programs pick it first)',
+          onPress: () => a.setPrefs(slot.exerciseId, { favourite: !a.prefs[slot.exerciseId]?.favourite, avoid: false }),
+        },
+        ...(alts[0] ? [{
+          label: `Never program this (swap for ${exerciseName(alts[0])})`,
+          onPress: () => { a.setPrefs(slot.exerciseId, { avoid: true, favourite: false }); save(day.slots.map((s) => (s.id === slotId ? { ...s, exerciseId: alts[0] } : s))); },
+        }] : []),
         { label: 'Remove from day', destructive: true, onPress: () => save(day.slots.filter((s) => s.id !== slotId)) },
       ],
     });
@@ -54,6 +63,7 @@ export default function ProgramScreen() {
         <T v="footnote" color={c.text2}>
           Week {program.weeksCompleted + 1}{program.deloadWeek ? ' · deload week' : ''} · {program.inputs.minutes} min sessions
           {program.inputs.focus.length ? ` · focus: ${program.inputs.focus.join(', ')}` : ''}
+          {` · ${gearSummary(program.inputs.gear?.length ? program.inputs.gear : gearFromAccess(program.inputs.equipment))}`}
         </T>
         <T v="footnote" color={c.text2}>
           Weights adjust every session: hit the top of the rep range on every set and it goes up. Every 6th week is a lighter deload week.

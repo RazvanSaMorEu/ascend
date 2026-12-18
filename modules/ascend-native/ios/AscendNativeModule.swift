@@ -8,10 +8,13 @@ public class AscendNativeModule: Module {
 
     Function("appGroup") { () -> String in SharedGroup.id }
 
-    Function("setWidgetData") { (json: String) in
-      SharedGroup.defaults?.set(json, forKey: SharedGroup.key)
+    Function("setWidgetData") { (json: String) -> Int in
+      let n = SharedGroup.write(json)
       WidgetCenter.shared.reloadAllTimelines()
+      return n
     }
+
+    Function("widgetStatus") { () -> [String: Any] in SharedGroup.status() }
 
     Function("activitiesEnabled") { () -> Bool in
       if #available(iOS 16.2, *) { return ActivityAuthorizationInfo().areActivitiesEnabled }

@@ -5,9 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { exerciseName } from '@/lib/exercises';
 import { fromDisplay, toDisplay, uid } from '@/lib/math';
+import { accessFromGear, type Favour, GEAR, type Gear } from '@/lib/gear';
 import { generateProgram } from '@/lib/program';
+import { GearPicker } from '@/ui/gear-picker';
 import { computeRanks, overallRank } from '@/lib/standards';
-import type { EquipmentAccess, Experience, Goal, Injury, Muscle, Sex, Workout } from '@/lib/types';
+import type { Experience, Goal, Injury, Muscle, Sex, Workout } from '@/lib/types';
 import { MUSCLE_LABEL, MUSCLES } from '@/lib/types';
 import { useStore } from '@/store/store';
 import { Button, Chip, Field, ProgressBar, Segmented, T, Icon } from '@/ui/kit';
@@ -41,7 +43,8 @@ export default function Onboarding() {
   const [experience, setExperience] = useState<Experience>('under_1y');
   const [days, setDays] = useState(3);
   const [minutes, setMinutes] = useState<30 | 45 | 60 | 90>(60);
-  const [equipment, setEquipment] = useState<EquipmentAccess>('full_gym');
+  const [gear, setGear] = useState<Gear[]>([...GEAR]);
+  const [favour, setFavour] = useState<Favour>('none');
   const [injuries, setInjuries] = useState<Injury[]>([]);
   const [focus, setFocus] = useState<Muscle[]>([]);
   const [wantProgram, setWantProgram] = useState(true);
@@ -86,7 +89,7 @@ export default function Onboarding() {
     store.logBodyweight(bwKg);
     const w = baselineWorkout();
     if (w) useStore.setState((s) => ({ workouts: [...s.workouts, w] }));
-    if (wantProgram) store.setProgram(generateProgram({ daysPerWeek: days, minutes, equipment, injuries, focus, goal, experience }));
+    if (wantProgram) store.setProgram(generateProgram({ daysPerWeek: days, minutes, equipment: accessFromGear(gear), gear, favour, injuries, focus, goal, experience }));
     router.replace('/');
   };
 
@@ -205,11 +208,7 @@ export default function Onboarding() {
               {([30, 45, 60, 90] as const).map((m) => <Chip key={m} label={`${m} min`} selected={minutes === m} onPress={() => setMinutes(m)} />)}
             </View>
             <T v="headline">Where you train</T>
-            <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-              {([['full_gym', 'Full gym'], ['dumbbells', 'Dumbbells only'], ['home', 'Bodyweight / bands']] as const).map(([v, l]) => (
-                <Chip key={v} label={l} selected={equipment === v} onPress={() => setEquipment(v)} />
-              ))}
-            </View>
+            <GearPicker gear={gear} onGear={setGear} favour={favour} onFavour={setFavour} />
           </>
         )}
 

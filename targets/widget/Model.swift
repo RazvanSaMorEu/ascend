@@ -29,8 +29,10 @@ struct WidgetData: Codable {
     rank: "Gold II", rankColor: "#F5C451", active: nil, updatedAt: Date().timeIntervalSince1970 * 1000)
 
   static func load() -> WidgetData? {
-    guard let s = SharedGroup.defaults?.string(forKey: SharedGroup.key), let d = s.data(using: .utf8) else { return nil }
-    return try? JSONDecoder().decode(WidgetData.self, from: d)
+    // Newest copy from any channel the app could write to.
+    SharedGroup.readAll()
+      .compactMap { try? JSONDecoder().decode(WidgetData.self, from: $0) }
+      .max { $0.updatedAt < $1.updatedAt }
   }
 }
 

@@ -121,6 +121,10 @@ export type ProgramInputs = {
   daysPerWeek: number;
   minutes: 30 | 45 | 60 | 90;
   equipment: EquipmentAccess;
+  /** Exact gear allowed; overrides `equipment` when set. */
+  gear?: import('./gear').Gear[];
+  /** Which kind of exercise to prefer when several fit. */
+  favour?: import('./gear').Favour;
   injuries: Injury[];
   focus: Muscle[];
   goal: Goal;
@@ -142,4 +146,12 @@ export type Program = {
 
 export type BodyweightLog = { date: string; kg: number };
 
-export type ExercisePrefs = { restSec?: number; incrementKg?: number; note?: string };
+export type ExercisePrefs = {
+  restSec?: number;
+  incrementKg?: number;
+  note?: string;
+  /** Never put this in a generated program. */
+  avoid?: boolean;
+  /** Put this first whenever it fits a slot. */
+  favourite?: boolean;
+};
