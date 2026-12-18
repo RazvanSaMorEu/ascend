@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { useNativeBridge } from '@/native/bridge';
 import { useCloudSync } from '@/sync/useCloudSync';
 import { useStore } from '@/store/store';
 import { useRestNotifications } from '@/ui/rest';
@@ -15,6 +16,7 @@ export default function RootLayout() {
   const hydrated = useStore((s) => s.hydrated);
   useRestNotifications();
   useCloudSync();
+  useNativeBridge();
 
   useEffect(() => {
     if (hydrated) SplashScreen.hideAsync().catch(() => {});

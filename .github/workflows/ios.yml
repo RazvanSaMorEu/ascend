@@ -36,6 +36,12 @@ jobs:
       - name: Generate native project
         run: npx expo prebuild --platform ios --clean --no-install
 
+      - name: Show generated targets
+        run: |
+          find ios -name '*.entitlements' -not -path '*/Pods/*' -print -exec cat {} \;
+          grep -n "NSSupportsLiveActivities" ios/Ascend/Info.plist || true
+          ls targets/widget
+
       - name: Install pods
         working-directory: ios
         run: pod install
@@ -60,6 +66,19 @@ jobs:
           echo "App: $APP"
           mkdir -p out/Payload
           cp -R "$APP" out/Payload/
+          A="out/Payload/$(basename "$APP")"
+          # Unsigned builds carry no entitlements; ad-hoc sign so the App Group survives into Sideloadly.
+          WENT=$(find ios/.targets -name '*.entitlements' | head -1)
+          AENT=$(find ios/Ascend -maxdepth 1 -name '*.entitlements' | head -1)
+          echo "Widget entitlements: $WENT  App entitlements: $AENT"
+          for X in "$A"/PlugIns/*.appex; do
+            [ -d "$X" ] || continue
+            echo "Extension: $X"
+            codesign --force --sign - --entitlements "$WENT" --timestamp=none "$X"
+          done
+          codesign --force --sign - --entitlements "$AENT" --timestamp=none "$A"
+          codesign -d --entitlements - "$A" || true
+          ls "$A/PlugIns" || echo "NO PLUGINS"
           cd out && zip -qry ../Ascend.ipa Payload
           ls -lh ../Ascend.ipa
 

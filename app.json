@@ -12,7 +12,14 @@
       "supportsTablet": false,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "UIBackgroundModes": []
+        "UIBackgroundModes": [],
+        "NSSupportsLiveActivities": true,
+        "NSSupportsLiveActivitiesFrequentUpdates": false
+      },
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.app.ascend.gym"
+        ]
       }
     },
     "android": {
@@ -42,7 +49,8 @@
         {
           "enableRemoteNotifications": false
         }
-      ]
+      ],
+      "@bacons/apple-targets"
     ],
     "experiments": {
       "typedRoutes": true,
