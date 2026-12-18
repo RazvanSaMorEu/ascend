@@ -107,7 +107,7 @@ export const ExerciseCard = memo(function ExerciseCard({ workoutId, we, index, c
     <View
       style={[
         styles.card,
-        { backgroundColor: c.card },
+        { backgroundColor: c.card, borderColor: c.border },
         superset && { borderLeftWidth: 4, borderLeftColor: superset.color },
         superset && !superset.first && { borderTopLeftRadius: 4, borderTopRightRadius: 4, marginTop: -space.md + 3 },
         superset && !superset.last && { borderBottomLeftRadius: 4, borderBottomRightRadius: 4 },
@@ -115,9 +115,9 @@ export const ExerciseCard = memo(function ExerciseCard({ workoutId, we, index, c
       <View style={styles.head}>
         <Pressable style={{ flex: 1 }} onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: we.exerciseId } })} accessibilityRole="link">
           {superset?.first && <T v="caption" color={superset.color} weight="700">SUPERSET</T>}
-          <T v="headline" color={c.tint}>{ex?.name ?? we.exerciseId}</T>
+          <T v="headline">{ex?.name ?? we.exerciseId}</T>
           {we.target?.repMin ? (
-            <T v="footnote" color={c.text2}>
+            <T v="footnote" color={c.tint} weight="700">
               {we.target.sets} × {timed ? `${we.target.repMin}–${we.target.repMax}s` : `${we.target.repMin}–${we.target.repMax}`}
               {deload && !editing ? ' · deload' : ''}
             </T>
@@ -127,20 +127,20 @@ export const ExerciseCard = memo(function ExerciseCard({ workoutId, we, index, c
       </View>
 
       {tip && (
-        <View style={[styles.tip, { backgroundColor: tip.kind === 'increase' ? c.greenSoft : tip.kind === 'deload' ? c.orangeSoft : c.tintSoft }]}>
+        <View style={[styles.tip, { backgroundColor: c.card2 }]}>
           <Icon
             ios={tip.kind === 'increase' ? 'arrow.up.circle.fill' : tip.kind === 'deload' ? 'arrow.down.circle.fill' : 'lightbulb.fill'}
             web={tip.kind === 'increase' ? 'arrow_circle_up' : tip.kind === 'deload' ? 'arrow_circle_down' : 'lightbulb'}
             size={16}
-            color={tip.kind === 'increase' ? c.green : tip.kind === 'deload' ? c.orange : c.tint}
+            color={tip.kind === 'increase' ? c.tint : tip.kind === 'deload' ? c.orange : c.text2}
           />
-          <T v="footnote" style={{ flex: 1 }}>{tip.reason}</T>
+          <T v="footnote" color={c.text2} style={{ flex: 1 }}>{tip.reason}</T>
         </View>
       )}
 
       <View style={styles.colHead}>
         <T v="caption" color={c.text3} style={styles.cSet}>SET</T>
-        <T v="caption" color={c.text3} style={styles.cPrev}>PREVIOUS</T>
+        <T v="caption" color={c.text3} style={styles.cPrev} numberOfLines={1}>PREV</T>
         {!timed && <T v="caption" color={c.text3} style={styles.cIn}>{load === 'bodyweight' ? `+${units}` : units.toUpperCase()}</T>}
         <T v="caption" color={c.text3} style={styles.cIn}>{timed ? 'SEC' : 'REPS'}</T>
         {effort !== 'off' && !timed && <T v="caption" color={c.text3} style={styles.cEff}>{effort.toUpperCase()}</T>}
@@ -174,16 +174,17 @@ export const ExerciseCard = memo(function ExerciseCard({ workoutId, we, index, c
           onPress={() => a.addSet(workoutId, we.id)}
           accessibilityRole="button"
           accessibilityLabel={`Add set to ${ex?.name}`}
-          style={({ pressed }) => [styles.addSet, { backgroundColor: c.fill, opacity: pressed ? 0.6 : 1 }]}>
-          <T v="subhead" weight="600">+ Add set</T>
+          style={({ pressed }) => [styles.addSet, { backgroundColor: c.card2, opacity: pressed ? 0.6 : 1 }]}>
+          <Icon ios="plus" web="add" size={14} color={c.text} weight="bold" />
+          <T v="footnote" weight="700">Add set</T>
         </Pressable>
         {!timed && (
           <Pressable
             onPress={() => a.addSet(workoutId, we.id, 'drop')}
             accessibilityRole="button"
             accessibilityLabel={`Add drop set to ${ex?.name}`}
-            style={({ pressed }) => [styles.addSet, { flexShrink: 0, flexGrow: 0, minWidth: 84, paddingHorizontal: space.md, backgroundColor: c.fill, opacity: pressed ? 0.6 : 1 }]}>
-            <T v="subhead" weight="600" numberOfLines={1}>+ Drop</T>
+            style={({ pressed }) => [styles.addSet, { flexShrink: 0, flexGrow: 0, minWidth: 96, paddingHorizontal: space.md, backgroundColor: c.card2, opacity: pressed ? 0.6 : 1 }]}>
+            <T v="footnote" weight="700" color={c.text2} numberOfLines={1}>Drop set</T>
           </Pressable>
         )}
       </View>
@@ -208,15 +209,15 @@ function SetRow({
     : '—';
   const effVal = effort === 'rpe' ? set.rpe : set.rir;
   return (
-    <View style={[styles.setRow, done && { backgroundColor: c.greenSoft }]}>
-      <Pressable onPress={onLabel} onLongPress={onLabel} accessibilityRole="button" accessibilityLabel={`Set ${label} options`} style={[styles.cSet, styles.setLabel, { backgroundColor: set.type === 'normal' ? c.fill : set.type === 'warmup' ? c.orangeSoft : c.tintSoft }]}>
-        <T v="subhead" weight="700" color={set.type === 'warmup' ? c.orange : set.type === 'normal' ? c.text : c.tint}>{label}</T>
+    <View style={[styles.setRow, done && { backgroundColor: c.tintSoft }]}>
+      <Pressable onPress={onLabel} onLongPress={onLabel} accessibilityRole="button" accessibilityLabel={`Set ${label} options`} style={[styles.cSet, styles.setLabel, { backgroundColor: set.type === 'normal' ? 'transparent' : set.type === 'warmup' ? c.orangeSoft : set.type === 'failure' ? c.redSoft : c.card2 }]}>
+        <T v="footnote" weight="700" color={set.type === 'warmup' ? c.orange : set.type === 'failure' ? c.red : done ? c.tint : c.text2}>{label}</T>
       </Pressable>
       <Pressable
         style={styles.cPrev}
         onPress={() => prev && onChange(timed ? { durationSec: prev.durationSec } : { weightKg: prev.weightKg, reps: prev.reps })}
         accessibilityLabel={`Previous ${prevText}, tap to copy`}>
-        <T v="footnote" color={c.text2} numberOfLines={1}>{prevText}</T>
+        <T v="footnote" color={c.text3} numberOfLines={1} style={{ fontVariant: ['tabular-nums'] }}>{prevText}</T>
       </Pressable>
       {!timed && (
         <NumInput
@@ -250,8 +251,8 @@ function SetRow({
         accessibilityState={{ checked: done }}
         accessibilityLabel={`Complete set ${label}`}
         hitSlop={6}
-        style={[styles.cDone, styles.check, { backgroundColor: done ? c.greenFill : c.fill }]}>
-        <Icon ios="checkmark" web="check" size={16} color={done ? '#FFFFFF' : c.text3} weight="bold" />
+        style={[styles.cDone, styles.check, { backgroundColor: done ? c.tint : c.card2 }]}>
+        <Icon ios="checkmark" web="check" size={16} color={done ? c.onTint : c.text3} weight="bold" />
       </Pressable>
     </View>
   );
@@ -281,24 +282,24 @@ function NumInput({ value, onCommit, decimals, label, done, small, placeholder }
       placeholder={placeholder ?? '–'}
       placeholderTextColor={c.text3}
       accessibilityLabel={label}
-      style={[small ? styles.cEff : styles.cIn, styles.input, { backgroundColor: done ? 'transparent' : c.fill, color: c.text }]}
+      style={[small ? styles.cEff : styles.cIn, styles.input, { backgroundColor: done ? 'transparent' : c.card2, color: c.text }]}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.lg, padding: space.md, gap: space.sm },
-  head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
-  tip: { flexDirection: 'row', gap: 8, alignItems: 'center', padding: 10, borderRadius: 10 },
-  colHead: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 },
-  setRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4, paddingVertical: 4, borderRadius: 10 },
-  cSet: { width: 34, textAlign: 'center' },
-  cPrev: { flex: 1, minWidth: 60 },
-  cIn: { width: 64, textAlign: 'center' },
-  cEff: { width: 44, textAlign: 'center' },
-  cDone: { width: 40, alignItems: 'center' },
-  setLabel: { height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  input: { height: 36, borderRadius: 8, fontSize: 17, fontWeight: '600', fontVariant: ['tabular-nums'] },
-  check: { height: 36, borderRadius: 10, justifyContent: 'center' },
-  addSet: { flex: 1, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  card: { borderRadius: radius.xl, padding: space.md, gap: space.md, borderWidth: 1 },
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, paddingHorizontal: space.xs, paddingTop: space.xs },
+  tip: { flexDirection: 'row', gap: space.sm, alignItems: 'center', paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.md },
+  colHead: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.xs },
+  setRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.xs, paddingVertical: space.xs, borderRadius: radius.md },
+  cSet: { width: 28, textAlign: 'center' },
+  cPrev: { flex: 1, minWidth: 40 },
+  cIn: { width: 60, textAlign: 'center' },
+  cEff: { width: 40, textAlign: 'center' },
+  cDone: { width: 44, alignItems: 'center' },
+  setLabel: { height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  input: { height: 44, borderRadius: 12, fontSize: 16, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  check: { height: 44, borderRadius: 12, justifyContent: 'center' },
+  addSet: { flex: 1, flexDirection: 'row', gap: space.xs, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
 });

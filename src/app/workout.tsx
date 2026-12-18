@@ -8,12 +8,12 @@ import { fmtClock, fmtVolume } from '@/lib/math';
 import { workingSets, workoutVolume } from '@/lib/stats';
 import { useActiveWorkout, useStore } from '@/store/store';
 import { ExerciseCard } from '@/ui/exercise-card';
-import { Button, haptic, IconButton, T } from '@/ui/kit';
+import { Button, haptic, IconButton, T, ProgressBar } from '@/ui/kit';
 import { RestBar, useNow } from '@/ui/rest';
 import { useSheet } from '@/ui/sheet';
 import { space, useColors } from '@/ui/theme';
 
-const SUPERSET_COLORS = ['#FF9F0A', '#30B0C7', '#FF375F', '#34C759', '#BF5AF2'];
+const SUPERSET_COLORS = ['#FFAA45', '#6AA8FF', '#FF6B9E', '#4ADE80', '#B98CFF'];
 
 function KeepAwake() {
   useKeepAwake();
@@ -93,14 +93,15 @@ export default function WorkoutScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
           <IconButton ios="chevron.down" web="expand_more" label="Minimise workout" onPress={() => router.back()} size={22} />
           <View style={{ flex: 1, alignItems: 'center' }}>
-            <T v="headline" tabular>{fmtClock((now - w.startedAt) / 1000)}</T>
-            <T v="caption" color={c.text2} tabular>
+            <T v="title2" tabular>{fmtClock((now - w.startedAt) / 1000)}</T>
+            <T v="caption" color={c.text3} weight="700" tabular>
               {done}/{total} sets · {fmtVolume(workoutVolume(w), units)}
             </T>
           </View>
           <IconButton ios="ellipsis.circle" web="more_horiz" label="Workout options" onPress={more} size={22} />
           <Button title="Finish" small onPress={finish} />
         </View>
+        <ProgressBar value={total ? done / total : 0} height={4} />
       </View>
       <ScrollView
         contentContainerStyle={{ padding: space.lg, paddingBottom: insets.bottom + 160, gap: space.md, maxWidth: 720, width: '100%', alignSelf: 'center' }}
@@ -110,7 +111,7 @@ export default function WorkoutScreen() {
           value={name}
           onChangeText={setName}
           onBlur={() => useStore.getState().updateWorkout(w.id, { name: name.trim() || w.name })}
-          style={{ fontSize: 28, fontWeight: '700', color: c.text, paddingVertical: 4 }}
+          style={{ fontSize: 32, fontWeight: '700', letterSpacing: -0.8, color: c.text, paddingVertical: 4 }}
           accessibilityLabel="Workout name"
         />
         <TextInput
@@ -123,7 +124,7 @@ export default function WorkoutScreen() {
           placeholder="Notes (how you felt, sleep, gym…)"
           placeholderTextColor={c.text3}
           multiline
-          style={{ fontSize: 15, color: c.text, paddingVertical: 2 }}
+          style={{ fontSize: 16, color: c.text2, paddingVertical: 2 }}
           accessibilityLabel="Workout notes"
         />
         {useStore.getState().program?.deloadWeek && w.programDayId && (

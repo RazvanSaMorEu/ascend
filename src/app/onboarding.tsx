@@ -10,7 +10,7 @@ import { computeRanks, overallRank } from '@/lib/standards';
 import type { EquipmentAccess, Experience, Goal, Injury, Muscle, Sex, Workout } from '@/lib/types';
 import { MUSCLE_LABEL, MUSCLES } from '@/lib/types';
 import { useStore } from '@/store/store';
-import { Button, Chip, Field, ProgressBar, Segmented, T } from '@/ui/kit';
+import { Button, Chip, Field, ProgressBar, Segmented, T, Icon } from '@/ui/kit';
 import { RankBadge } from '@/ui/rank';
 import { space, useColors } from '@/ui/theme';
 
@@ -102,15 +102,25 @@ export default function Onboarding() {
       </View>
       <ScrollView contentContainerStyle={{ padding: space.xl, gap: space.lg, flexGrow: 1 }} keyboardShouldPersistTaps="handled">
         {step === 'welcome' && (
-          <View style={{ gap: space.lg, marginTop: space.xxl }}>
-            <T v="largeTitle">Ascend</T>
-            <T v="title3" color={c.text2} weight="400">
-              Log lifts in seconds. Get told exactly what to lift next. Rank every muscle from Iron to Ascendant, and climb with your friends.
-            </T>
-            <View style={{ gap: space.sm, marginTop: space.lg }}>
-              {['Remembers every set and suggests your next weight', 'A program built around your week, gear and injuries', 'Per-muscle ranks from real strength standards', 'Works offline. Friends and cloud backup when you want them'].map((t) => (
-                <View key={t} style={{ flexDirection: 'row', gap: 10 }}>
-                  <T color={c.tint}>●</T>
+          <View style={{ gap: space.xl, marginTop: space.xl }}>
+            <View style={{ width: 88, height: 88, borderRadius: 26, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center', shadowColor: c.tint, shadowOpacity: 0.5, shadowRadius: 32, shadowOffset: { width: 0, height: 8 } }}>
+              <Icon ios="chevron.up.2" web="keyboard_double_arrow_up" size={44} color={c.onTint} weight="bold" />
+            </View>
+            <View style={{ gap: space.md }}>
+              <T style={{ fontSize: 44, lineHeight: 48, fontWeight: '700', letterSpacing: -1.5 }}>Lift.{'\n'}Rank.{'\n'}<T style={{ fontSize: 44, lineHeight: 48, fontWeight: '700', letterSpacing: -1.5 }} color={c.tint}>Ascend.</T></T>
+              <T color={c.text2}>Log sets in seconds, get told exactly what to lift next, and climb every muscle from Iron to Ascendant with your friends.</T>
+            </View>
+            <View style={{ gap: space.md }}>
+              {[
+                ['arrow.up.right', 'trending_up', 'Suggests your next weight every set'],
+                ['calendar', 'calendar_month', 'A program built around your week, gear and injuries'],
+                ['shield.lefthalf.filled', 'military_tech', 'Per-muscle ranks from real strength standards'],
+                ['person.2.fill', 'group', 'Works offline. Friends when you want them'],
+              ].map(([ios, web, t]) => (
+                <View key={t} style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
+                  <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: c.tintSoft, alignItems: 'center', justifyContent: 'center' }}>
+                    <Icon ios={ios} web={web} size={18} color={c.tint} />
+                  </View>
                   <T style={{ flex: 1 }}>{t}</T>
                 </View>
               ))}
@@ -311,8 +321,8 @@ function Chip0({ children, selected, onPress }: { children: ReactNode; selected:
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
       style={({ pressed }) => ({
-        padding: space.lg, borderRadius: 14, gap: 2, backgroundColor: selected ? c.tintSoft : c.card,
-        borderWidth: 2, borderColor: selected ? c.tint : 'transparent', opacity: pressed ? 0.8 : 1,
+        padding: space.lg, borderRadius: 20, gap: space.xs, backgroundColor: selected ? c.tintSoft : c.card,
+        borderWidth: 1.5, borderColor: selected ? c.tint : c.border, opacity: pressed ? 0.8 : 1,
       })}>
       {children}
     </Pressable>

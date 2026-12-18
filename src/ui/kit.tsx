@@ -54,12 +54,12 @@ export function T({ v = 'body', color, weight, center, tabular, style, ...rest }
 export function Screen({ children, scroll = true, contentStyle, bottomInset = true }: { children: ReactNode; scroll?: boolean; contentStyle?: StyleProp<ViewStyle>; bottomInset?: boolean }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
-  const pad = { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: (bottomInset ? insets.bottom : 0) + 96 };
+  const pad = { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: (bottomInset ? insets.bottom : 0) + 96 };
   if (!scroll) return <View style={[{ flex: 1, backgroundColor: c.bg }, pad, contentStyle]}>{children}</View>;
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.bg }}
-      contentContainerStyle={[pad, { gap: space.lg, maxWidth: 720, width: '100%', alignSelf: 'center' }, contentStyle]}
+      contentContainerStyle={[pad, { gap: space.xl, maxWidth: 720, width: '100%', alignSelf: 'center' }, contentStyle]}
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag">
@@ -75,11 +75,11 @@ export function Section({ title, footer, action, children, style }: { title?: st
     <View style={style}>
       {(title || action) && (
         <View style={styles.sectionHead}>
-          {title ? <T v="footnote" color={c.text2} style={{ textTransform: 'uppercase' }}>{title}</T> : <View />}
+          {title ? <T v="caption" color={c.text3} weight="700" style={{ textTransform: 'uppercase', letterSpacing: 1 }}>{title}</T> : <View />}
           {action}
         </View>
       )}
-      <View style={[styles.group, { backgroundColor: c.card }]}>
+      <View style={[styles.group, { backgroundColor: c.card, borderColor: c.border }]}>
         {items.map((child, i) => (
           <View key={isValidElement(child) && child.key != null ? child.key : i}>
             {child}
@@ -87,17 +87,17 @@ export function Section({ title, footer, action, children, style }: { title?: st
           </View>
         ))}
       </View>
-      {footer && <T v="footnote" color={c.text2} style={{ marginTop: 6, marginHorizontal: space.lg }}>{footer}</T>}
+      {footer && <T v="footnote" color={c.text3} style={{ marginTop: space.sm, marginHorizontal: space.xs }}>{footer}</T>}
     </View>
   );
 }
 
 export function Card({ children, style, onPress }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
   const c = useColors();
-  const inner = <View style={[styles.card, { backgroundColor: c.card }, style]}>{children}</View>;
+  const inner = <View style={[styles.card, { backgroundColor: c.card, borderColor: c.border }, style]}>{children}</View>;
   if (!onPress) return inner;
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })} accessibilityRole="button">
+    <Pressable onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] })} accessibilityRole="button">
       {inner}
     </Pressable>
   );
@@ -116,7 +116,7 @@ export function Row({
         <T color={destructive ? c.red : c.text} numberOfLines={1}>{title}</T>
         {subtitle ? <T v="footnote" color={c.text2} numberOfLines={2}>{subtitle}</T> : null}
       </View>
-      {value ? <T color={c.text2} tabular numberOfLines={1}>{value}</T> : null}
+      {value ? <T color={c.text2} weight="700" tabular numberOfLines={1}>{value}</T> : null}
       {right}
       {chevron && <Icon ios="chevron.right" web="chevron_right" size={14} color={c.text3} weight="semibold" />}
     </View>
@@ -127,7 +127,7 @@ export function Row({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
-      style={({ pressed }) => ({ backgroundColor: pressed ? c.fill : 'transparent' })}>
+      style={({ pressed }) => ({ backgroundColor: pressed ? c.card2 : 'transparent' })}>
       {body}
     </Pressable>
   );
@@ -140,8 +140,9 @@ export function Button({
   disabled?: boolean; small?: boolean; style?: StyleProp<ViewStyle>; accessibilityLabel?: string;
 }) {
   const c = useColors();
-  const bg = kind === 'primary' ? c.tint : kind === 'secondary' ? c.tintSoft : kind === 'destructive' ? c.redSoft : 'transparent';
-  const fg = kind === 'primary' ? c.onTint : kind === 'destructive' ? c.red : c.tint;
+  const bg = kind === 'primary' ? c.tint : kind === 'secondary' ? c.card2 : kind === 'destructive' ? c.redSoft : 'transparent';
+  const fg = kind === 'primary' ? c.onTint : kind === 'destructive' ? c.red : kind === 'secondary' ? c.text : c.tint;
+  const glow = kind === 'primary' && !disabled && !small ? { shadowColor: c.tint, shadowOpacity: 0.35, shadowRadius: 16, shadowOffset: { width: 0, height: 4 } } : null;
   return (
     <Pressable
       onPress={() => {
@@ -155,11 +156,13 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         small && styles.buttonSmall,
-        { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 },
+        { backgroundColor: bg, opacity: disabled ? 0.35 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
+        kind === 'secondary' && { borderWidth: 1, borderColor: c.border },
+        glow,
         style,
       ]}>
       {icon && <Icon {...icon} size={small ? 15 : 18} color={fg} weight="semibold" />}
-      <T v={small ? 'subhead' : 'headline'} color={fg} weight="600">{title}</T>
+      <T v={small ? 'footnote' : 'headline'} color={fg} weight="700">{title}</T>
     </Pressable>
   );
 }
@@ -187,9 +190,9 @@ export function Chip({ label, selected, onPress, color }: { label: string; selec
       accessibilityState={{ selected }}
       style={({ pressed }) => [
         styles.chip,
-        { backgroundColor: selected ? (color ?? c.tint) : c.card, borderColor: selected ? (color ?? c.tint) : c.separator, opacity: pressed ? 0.7 : 1 },
+        { backgroundColor: selected ? (color ?? c.tint) : c.card2, borderColor: selected ? (color ?? c.tint) : c.border, opacity: pressed ? 0.7 : 1 },
       ]}>
-      <T v="subhead" color={selected ? c.onTint : c.text} weight={selected ? '600' : '400'}>{label}</T>
+      <T v="footnote" color={selected ? c.onTint : c.text} weight="700">{label}</T>
     </Pressable>
   );
 }
@@ -197,7 +200,7 @@ export function Chip({ label, selected, onPress, color }: { label: string; selec
 export function Segmented<V extends string | number>({ options, value, onChange }: { options: { label: string; value: V }[]; value: V; onChange: (v: V) => void }) {
   const c = useColors();
   return (
-    <View style={[styles.seg, { backgroundColor: c.fill }]} accessibilityRole="tablist">
+    <View style={[styles.seg, { backgroundColor: c.card, borderColor: c.border }]} accessibilityRole="tablist">
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -209,8 +212,8 @@ export function Segmented<V extends string | number>({ options, value, onChange 
             }}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            style={[styles.segItem, on && { backgroundColor: c.card, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 } }]}>
-            <T v="footnote" weight={on ? '600' : '500'} numberOfLines={1}>{o.label}</T>
+            style={[styles.segItem, on && { backgroundColor: c.fill }]}>
+            <T v="footnote" weight="700" color={on ? c.text : c.text3} numberOfLines={1}>{o.label}</T>
           </Pressable>
         );
       })}
@@ -228,7 +231,7 @@ export function Field({
   const c = useColors();
   return (
     <View style={[{ gap: 6 }, style]}>
-      {label && <T v="footnote" color={c.text2}>{label}</T>}
+      {label && <T v="footnote" color={c.text3} weight="700">{label}</T>}
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -242,7 +245,7 @@ export function Field({
         onSubmitEditing={onSubmitEditing}
         multiline={multiline}
         accessibilityLabel={label ?? placeholder}
-        style={[styles.field, { backgroundColor: c.card, color: c.text, borderColor: c.separator }, multiline && { minHeight: 80, textAlignVertical: 'top' }]}
+        style={[styles.field, { backgroundColor: c.card2, color: c.text, borderColor: c.border }, multiline && { minHeight: 80, textAlignVertical: 'top' }]}
       />
     </View>
   );
@@ -261,9 +264,11 @@ export function Empty({ ios, web, title, body, action }: { ios: string; web: str
   const c = useColors();
   return (
     <View style={{ alignItems: 'center', paddingVertical: space.xxl, gap: space.sm, paddingHorizontal: space.lg }}>
-      <Icon ios={ios} web={web} size={40} color={c.text3} />
+      <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: c.tintSoft, alignItems: 'center', justifyContent: 'center', marginBottom: space.sm }}>
+        <Icon ios={ios} web={web} size={32} color={c.tint} />
+      </View>
       <T v="title3" center>{title}</T>
-      <T v="subhead" color={c.text2} center>{body}</T>
+      <T v="subhead" color={c.text2} center style={{ maxWidth: 300 }}>{body}</T>
       {action && <View style={{ marginTop: space.sm }}>{action}</View>}
     </View>
   );
@@ -272,24 +277,24 @@ export function Empty({ ios, web, title, body, action }: { ios: string; web: str
 export function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   const c = useColors();
   return (
-    <View style={{ flex: 1, gap: 2 }}>
-      <T v="caption" color={c.text2} style={{ textTransform: 'uppercase' }}>{label}</T>
+    <View style={{ flex: 1, gap: space.xs }}>
       <T v="title3" tabular numberOfLines={1} adjustsFontSizeToFit>{value}</T>
+      <T v="caption" color={c.text3} weight="700" style={{ textTransform: 'uppercase', letterSpacing: 1 }}>{label}</T>
       {sub && <T v="caption" color={c.text2}>{sub}</T>}
     </View>
   );
 }
 
 export const styles = StyleSheet.create({
-  sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginHorizontal: space.lg, marginBottom: 6 },
-  group: { borderRadius: radius.md, overflow: 'hidden' },
-  sep: { height: StyleSheet.hairlineWidth, marginLeft: space.lg },
-  card: { borderRadius: radius.lg, padding: space.lg, gap: space.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: 12, minHeight: 48 },
-  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: space.xl, minHeight: 50, borderRadius: radius.md },
-  buttonSmall: { minHeight: 36, paddingHorizontal: space.md, borderRadius: 999 },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, minHeight: 36, justifyContent: 'center' },
-  seg: { flexDirection: 'row', borderRadius: 9, padding: 2 },
-  segItem: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 7, borderRadius: 7, minHeight: 32 },
-  field: { borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: space.md, paddingVertical: 12, fontSize: 17 },
+  sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginHorizontal: space.xs, marginBottom: space.sm },
+  group: { borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1 },
+  sep: { height: StyleSheet.hairlineWidth, marginLeft: space.lg, backgroundColor: '#222227' },
+  card: { borderRadius: radius.xl, padding: 20, gap: space.md, borderWidth: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, minHeight: 56 },
+  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, paddingHorizontal: space.xl, minHeight: 56, borderRadius: radius.lg },
+  buttonSmall: { minHeight: 40, paddingHorizontal: space.lg, borderRadius: 999 },
+  chip: { paddingHorizontal: space.lg, paddingVertical: space.sm, borderRadius: 999, borderWidth: 1, minHeight: 40, justifyContent: 'center' },
+  seg: { flexDirection: 'row', borderRadius: radius.md, padding: space.xs, borderWidth: 1 },
+  segItem: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: space.sm, borderRadius: 10, minHeight: 36 },
+  field: { borderRadius: radius.md, borderWidth: 1, paddingHorizontal: space.lg, paddingVertical: 14, fontSize: 16 },
 });

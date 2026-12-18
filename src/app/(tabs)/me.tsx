@@ -23,9 +23,9 @@ export default function Me() {
   const done = useMemo(() => finished(workouts), [workouts]);
   const ranks = useMemo(() => computeRanks(workouts, { sex: profile.sex, bodyweightKg: profile.bodyweightKg, age: age(profile) }), [workouts, profile]);
   const overall = overallRank(ranks);
-  const icon = (ios: string, web: string, bg: string) => (
-    <View style={{ width: 30, height: 30, borderRadius: 7, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon ios={ios} web={web} size={16} color="#fff" />
+  const icon = (ios: string, web: string, _legacyColor?: string) => (
+    <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: c.tintSoft, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon ios={ios} web={web} size={18} color={c.tint} />
     </View>
   );
 

@@ -1,10 +1,10 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Share, View } from 'react-native';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Animated, Platform, Share, View } from 'react-native';
 
 import { exerciseName } from '@/lib/exercises';
 import { fmtDuration, fmtVolume, fmtWeight } from '@/lib/math';
-import { computeRanks } from '@/lib/standards';
+import { computeRanks, TIER_COLOR } from '@/lib/standards';
 import { prsInWorkout, workingSets, workoutDuration, workoutVolume } from '@/lib/stats';
 import { MUSCLE_LABEL } from '@/lib/types';
 import { age, useStore } from '@/store/store';
@@ -75,19 +75,25 @@ export default function Session() {
       <Stack.Screen options={{ title: celebrate ? 'Workout complete' : w.name, headerRight: () => <IconButton ios="ellipsis.circle" web="more_horiz" label="Workout options" onPress={menu} /> }} />
       <Screen>
         {celebrate && (
-          <Card style={{ alignItems: 'center', backgroundColor: c.tintSoft }}>
-            <T v="largeTitle">{prs.length ? '🏆' : '💪'}</T>
-            <T v="title2" center>{prs.length ? `${prs.length} new PR${prs.length > 1 ? 's' : ''}!` : 'Nice work'}</T>
-            <T color={c.text2} center>{w.name} · {new Date(w.startedAt).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</T>
-          </Card>
+          <Pop>
+            <View style={{ alignItems: 'center', gap: space.md, padding: space.xl, borderRadius: 28, backgroundColor: c.tint, shadowColor: c.tint, shadowOpacity: 0.45, shadowRadius: 28, shadowOffset: { width: 0, height: 8 } }}>
+              <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: 'rgba(9,9,11,0.12)', alignItems: 'center', justifyContent: 'center' }}>
+                <T style={{ fontSize: 40, lineHeight: 48 }}>{prs.length ? '🏆' : '💪'}</T>
+              </View>
+              <T v="largeTitle" color={c.onTint} center>{prs.length ? `${prs.length} new PR${prs.length > 1 ? 's' : ''}` : rankUps.length ? 'Rank up!' : 'Session done'}</T>
+              <T v="footnote" color={c.onTint} weight="700" center style={{ opacity: 0.7 }}>
+                {w.name.toUpperCase()} · {new Date(w.startedAt).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
+              </T>
+            </View>
+          </Pop>
         )}
         {rankUps.map((r) => (
-          <Card key={r.m} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-            <RankBadge rank={r.to} size={48} />
-            <View style={{ flex: 1 }}>
-              <T v="caption" color={c.text2}>RANK UP</T>
-              <T v="headline">{MUSCLE_LABEL[r.m]}: {r.to.label}</T>
-              <T v="footnote" color={c.text2}>from {r.from.score > 0 ? r.from.label : 'Unranked'}</T>
+          <Card key={r.m} style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg, borderColor: TIER_COLOR[r.to.tier] }}>
+            <RankBadge rank={r.to} size={56} />
+            <View style={{ flex: 1, gap: space.xs }}>
+              <T v="caption" color={TIER_COLOR[r.to.tier]} weight="700" style={{ letterSpacing: 1 }}>RANK UP · {MUSCLE_LABEL[r.m].toUpperCase()}</T>
+              <T v="title2">{r.to.label}</T>
+              <T v="footnote" color={c.text3}>from {r.from.score > 0 ? r.from.label : 'Unranked'}</T>
             </View>
           </Card>
         ))}
@@ -105,7 +111,7 @@ export default function Session() {
             {prs.map((p, i) => (
               <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                 <T v="subhead" style={{ flex: 1 }} numberOfLines={1}>{exerciseName(p.exerciseId)}</T>
-                <T v="subhead" color={c.green} weight="600">
+                <T v="footnote" color={c.tint} weight="700">
                   {p.kind === 'e1rm' ? `est. 1RM ${fmtWeight(p.value, units)}` : p.kind === 'weight' ? `${fmtWeight(p.value, units)} top set` : p.kind === 'reps' ? `${p.value} reps` : `${fmtVolume(p.value, units)} volume`}
                 </T>
               </View>
@@ -134,4 +140,13 @@ export default function Session() {
       {sheet.element}
     </>
   );
+}
+
+/** Spring pop-in for the celebration card. */
+function Pop({ children }: { children: ReactNode }) {
+  const [v] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    Animated.spring(v, { toValue: 1, friction: 5, tension: 80, useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [v]);
+  return <Animated.View style={{ opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) }] }}>{children}</Animated.View>;
 }

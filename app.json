@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "ascend",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "ios": {
       "bundleIdentifier": "app.ascend.gym",
       "supportsTablet": false,
@@ -18,7 +18,7 @@
     "android": {
       "package": "app.ascend.gym",
       "adaptiveIcon": {
-        "backgroundColor": "#4B48D6",
+        "backgroundColor": "#09090B",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       }
     },
@@ -31,7 +31,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#4B48D6",
+          "backgroundColor": "#09090B",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 96
         }

@@ -37,13 +37,16 @@ export default function Ranks() {
       </View>
 
       <Card style={{ alignItems: 'center' }}>
-        <RankBadge rank={overall} size={88} />
+        <View style={{ alignItems: 'center', justifyContent: 'center', paddingVertical: space.sm }}>
+          <View style={{ position: 'absolute', width: 120, height: 120, borderRadius: 60, backgroundColor: TIER_COLOR[overall.tier], opacity: 0.18, shadowColor: TIER_COLOR[overall.tier], shadowOpacity: 0.9, shadowRadius: 40, shadowOffset: { width: 0, height: 0 } }} />
+          <RankBadge rank={overall} size={104} />
+        </View>
         <T v="title1" center>{overall.label}</T>
         <T v="footnote" color={c.text2} center>Overall · weighted across all muscles</T>
         {overall.nextLabel && (
           <View style={{ alignSelf: 'stretch', gap: 6 }}>
             <ProgressBar value={overall.progress} color={TIER_COLOR[overall.tier]} height={8} />
-            <T v="caption" color={c.text2} center>{Math.round(overall.progress * 100)}% to {overall.nextLabel}</T>
+            <T v="caption" color={c.text2} center>{Math.round(overall.progress * 100)}% of the way to {overall.nextLabel}</T>
           </View>
         )}
         <View style={{ flexDirection: 'row', gap: 4, marginTop: space.sm, flexWrap: 'wrap', justifyContent: 'center' }}>
