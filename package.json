@@ -57,5 +57,10 @@
     "test": "tsx --test tests/logic.test.ts && node --test tests/schema.test.mjs",
     "build:exercises": "node scripts/build-exercises.mjs"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "@expo/require-utils": {
+      "typescript": "$typescript"
+    }
+  }
 }
