@@ -1,4 +1,5 @@
 import { gearOf } from './gear';
+import { tr } from './i18n';
 import { MUSCLE_LABEL, type Exercise } from './types';
 
 export type Coaching = {
@@ -82,16 +83,16 @@ export function coachingFor(e: Exercise): Coaching {
   const note = !cardio && !stretch && gear && GEAR_NOTES[gear];
   const focus = MUSCLE_LABEL[e.muscle];
   return {
-    feel: cardio ? 'Keep a steady breathing rhythm.' : stretch ? 'Aim for gentle tension in a comfortable range.' : 'Primary focus · ' + focus,
-    setup: [first || 'Choose a stable starting position.', ...(extra?.setup ?? []), ...(note ? [note] : [])],
-    cues: [...(extra?.cues ?? []), ...(steps.length ? steps : ['Keep your movement consistent and check your position as you tire.'])],
-    mistakes: extra?.mistakes ?? [stretch ? 'Forcing a stretch beyond a comfortable range.' :
+    feel: cardio ? tr('Keep a steady breathing rhythm.') : stretch ? tr('Aim for gentle tension in a comfortable range.') : tr('Primary focus · ') + focus,
+    setup: [first || tr('Choose a stable starting position.'), ...(extra?.setup ?? []), ...(note ? [tr(note)] : [])],
+    cues: [...(extra?.cues ?? []), ...(steps.length ? steps : [tr('Keep your movement consistent and check your position as you tire.')])],
+    mistakes: extra?.mistakes ?? [tr(stretch ? 'Forcing a stretch beyond a comfortable range.' :
       cardio ? 'Starting too fast to keep a consistent rhythm.' :
       gear === 'cable' ? 'Letting the stack pull you out of position on the return.' :
       gear === 'machine' ? 'Losing contact with the supports or letting the weight crash down.' :
-      'Changing your movement path as fatigue builds.'],
-    tempo: cardio ? 'Choose a pace you can sustain.' : stretch ? 'Move gradually and keep breathing.' :
+      'Changing your movement path as fatigue builds.')],
+    tempo: tr(cardio ? 'Choose a pace you can sustain.' : stretch ? 'Move gradually and keep breathing.' :
       e.load === 'timed' || e.id === 'Side_Bridge' ? 'Hold only while you can maintain your position.' :
-      explosive ? 'Practise the sequence before adding speed or load.' : 'Keep the return controlled and avoid bouncing into the next rep.',
+      explosive ? 'Practise the sequence before adding speed or load.' : 'Keep the return controlled and avoid bouncing into the next rep.'),
   };
 }

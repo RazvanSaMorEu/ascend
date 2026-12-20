@@ -1,3 +1,4 @@
+import { tr } from './i18n';
 import { getExercise } from './exercises';
 import { fromDisplay, rirOf, roundTo, toDisplay } from './math';
 import type { ExerciseSession } from './stats';
@@ -57,27 +58,27 @@ export function suggest(
   const last = history[0];
   if (!last) {
     const msg = ex?.load === 'timed'
-      ? `Hold for ${repMin}–${repMax}s.`
+      ? tr('Hold for {a}–{b}s.', { a: repMin, b: repMax })
       : ex?.load === 'bodyweight'
-        ? `Do as many clean reps as you can, up to ${repMax}.`
-        : `Pick a weight you can lift ${repMax} times with about 2 reps left.`;
-    return { kind: 'first', sets, repMin, repMax, reason: `First time. ${msg}` };
+        ? tr('Do as many clean reps as you can, up to {n}.', { n: repMax })
+        : tr('Pick a weight you can lift {n} times with about 2 reps left.', { n: repMax });
+    return { kind: 'first', sets, repMin, repMax, reason: tr('First time.') + ' ' + msg };
   }
 
   const work = last.sets.filter(isWorking);
   if (ex?.load === 'timed') {
     const best = Math.max(0, ...work.map((s) => s.durationSec ?? 0));
     const next = best >= repMax ? best + 10 : best + 5;
-    return { kind: 'increase', durationSec: next, sets, repMin, repMax, reason: `Last best ${best}s. Aim for ${next}s.` };
+    return { kind: 'increase', durationSec: next, sets, repMin, repMax, reason: tr('Last best {a}s. Aim for {b}s.', { a: best, b: next }) };
   }
 
   if (ex?.load === 'bodyweight' && !work.some((s) => s.weightKg)) {
     const reps = work.map((s) => s.reps ?? 0);
     const min = Math.min(...reps);
     if (min >= repMax) {
-      return { kind: 'increase', weightKg: fromDisplay(opts.units === 'kg' ? 2.5 : 5, opts.units), reps: repMin, sets, repMin, repMax, reason: `All sets hit ${repMax}+. Add a little weight, or do a harder variation.` };
+      return { kind: 'increase', weightKg: fromDisplay(opts.units === 'kg' ? 2.5 : 5, opts.units), reps: repMin, sets, repMin, repMax, reason: tr('All sets hit {n}+. Add a little weight, or do a harder variation.', { n: repMax }) };
     }
-    return { kind: 'reps', reps: Math.min(repMax, Math.max(...reps) + 1), sets, repMin, repMax, reason: `Beat last time: ${reps.join(', ')} reps.` };
+    return { kind: 'reps', reps: Math.min(repMax, Math.max(...reps) + 1), sets, repMin, repMax, reason: tr('Beat last time: {r} reps.', { r: reps.join(', ') }) };
   }
 
   // Weighted
@@ -87,7 +88,7 @@ export function suggest(
   const lastReps = atTop.map((s) => s.reps ?? 0);
 
   if (opts.deload) {
-    return { kind: 'deload', weightKg: snap(top * 0.85, ex, opts.units), reps: repMin, sets: Math.max(2, sets - 1), repMin, repMax, reason: 'Deload week: lighter weight, fewer sets. Recover, then push again.' };
+    return { kind: 'deload', weightKg: snap(top * 0.85, ex, opts.units), reps: repMin, sets: Math.max(2, sets - 1), repMin, repMax, reason: tr('Deload week: lighter weight, fewer sets. Recover, then push again.') };
   }
 
   // Plateau: best e1RM of the last 4 sessions is no better than 4 sessions ago.
@@ -96,7 +97,7 @@ export function suggest(
     if (recent <= history[4].e1rm * 1.005) {
       const failedTwice = history.slice(0, 2).every((h) => h.sets.filter(isWorking).some((s) => (s.reps ?? 0) < repMin));
       if (failedTwice) {
-        return { kind: 'deload', weightKg: snap(top * 0.9, ex, opts.units), reps: repMax, sets, repMin, repMax, reason: 'Stalled for 4 sessions. Drop 10% and build back up with more reps.' };
+        return { kind: 'deload', weightKg: snap(top * 0.9, ex, opts.units), reps: repMax, sets, repMin, repMax, reason: tr('Stalled for 4 sessions. Drop 10% and build back up with more reps.') };
       }
     }
   }
@@ -106,14 +107,14 @@ export function suggest(
     return r == null || r >= 1;
   });
   if (lastReps.length && Math.min(...lastReps) >= repMax && effortOk) {
-    return { kind: 'increase', weightKg: snap(top + inc, ex, opts.units), reps: repMin, sets, repMin, repMax, reason: `Hit ${repMax} reps on every set. Go up.` };
+    return { kind: 'increase', weightKg: snap(top + inc, ex, opts.units), reps: repMin, sets, repMin, repMax, reason: tr('Hit {n} reps on every set. Go up.', { n: repMax }) };
   }
   if (lastReps.length && Math.min(...lastReps) >= repMax && !effortOk) {
-    return { kind: 'hold', weightKg: top, reps: repMax, sets, repMin, repMax, reason: `Hit ${repMax}, but it was near failure. Same weight, make it smoother.` };
+    return { kind: 'hold', weightKg: top, reps: repMax, sets, repMin, repMax, reason: tr('Hit {n}, but it was near failure. Same weight, make it smoother.', { n: repMax }) };
   }
   if (lastReps.some((r) => r < repMin)) {
-    return { kind: 'hold', weightKg: top, reps: repMin, sets, repMin, repMax, reason: `Missed ${repMin} reps last time. Same weight, get every set to ${repMin}+.` };
+    return { kind: 'hold', weightKg: top, reps: repMin, sets, repMin, repMax, reason: tr('Missed {n} reps last time. Same weight, get every set to {n}+.', { n: repMin }) };
   }
   const target = Math.min(repMax, Math.max(...lastReps) + 1);
-  return { kind: 'reps', weightKg: top, reps: target, sets, repMin, repMax, reason: `Same weight, one more rep: aim for ${target}.` };
+  return { kind: 'reps', weightKg: top, reps: target, sets, repMin, repMax, reason: tr('Same weight, one more rep: aim for {n}.', { n: target }) };
 }

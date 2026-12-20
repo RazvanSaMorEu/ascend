@@ -45,6 +45,16 @@ export default function Settings() {
         <Row title="Bodyweight" value={fmtWeight(profile.bodyweightKg, s.units)} onPress={() => router.push('/bodyweight')} />
       </Section>
 
+      <Section title="Language">
+        <View style={{ padding: space.md }}>
+          <Segmented
+            options={[{ label: 'Follow phone', value: 'auto' }, { label: 'English', value: 'en' }, { label: 'Română', value: 'ro' }]}
+            value={s.lang ?? 'auto'}
+            onChange={(l) => set({ lang: l === 'auto' ? undefined : (l as 'en' | 'ro') })}
+          />
+        </View>
+      </Section>
+
       <Section title="Units">
         <View style={{ padding: space.md }}>
           <Segmented

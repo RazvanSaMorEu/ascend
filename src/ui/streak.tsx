@@ -2,11 +2,13 @@ import { View } from 'react-native';
 
 import { Flame } from './art';
 import { Card, Glow, Icon, Pill, T, withAlpha } from './kit';
+import { getLang, plural, tr } from '@/lib/i18n';
 import { space, useColors } from './theme';
 
 type Day = { ts: number; trained: boolean };
 
 const LABEL = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+const LABEL_RO = ['DU', 'LU', 'MA', 'MI', 'JO', 'VI', 'SÂ'];
 
 /** Flame streak hero: big day count, status line, and a joined week of day nodes (trained / rest / today). */
 export function StreakHero({
@@ -24,7 +26,7 @@ export function StreakHero({
     : streak.trainedToday
       ? 'Trained today. Streak safe.'
       : streak.restLeft > 0
-        ? `Rest day. ${streak.restLeft} more rest day${streak.restLeft > 1 ? 's' : ''} allowed.`
+        ? tr('Rest day. {n} allowed.', { n: plural(streak.restLeft, ['more rest day', 'more rest days'], ['zi de odihnă rămasă', 'zile de odihnă rămase', 'de zile de odihnă rămase']) })
         : 'Train today to keep your streak';
   const urgent = lit && !streak.trainedToday && streak.restLeft === 0;
   const todayIdx = days.length - 1;
@@ -69,7 +71,7 @@ export function StreakHero({
                   ) : null}
                 </View>
               </View>
-              <T v="caption" weight="700" color={today ? c.text : c.text3}>{LABEL[new Date(d.ts).getDay()]}</T>
+              <T v="caption" weight="700" color={today ? c.text : c.text3}>{(getLang() === 'ro' ? LABEL_RO : LABEL)[new Date(d.ts).getDay()]}</T>
             </View>
           );
         })}
@@ -77,7 +79,7 @@ export function StreakHero({
 
       <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: space.sm, borderTopWidth: 1, borderTopColor: c.separator }}>
         <T v="footnote" color={c.text2}>Rest up to 2 days in a row</T>
-        <T v="footnote" weight="700" color={weekDone >= weekTarget ? c.green : c.text}>{weekDone}/{weekTarget} this week</T>
+        <T v="footnote" weight="700" color={weekDone >= weekTarget ? c.green : c.text}>{tr('{a}/{b} this week', { a: weekDone, b: weekTarget })}</T>
       </View>
     </Card>
   );

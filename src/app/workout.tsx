@@ -11,6 +11,7 @@ import { ExerciseCard } from '@/ui/exercise-card';
 import { Button, haptic, IconButton, T, ProgressBar } from '@/ui/kit';
 import { RestBar, useNow } from '@/ui/rest';
 import { useSheet } from '@/ui/sheet';
+import { plural, tr } from '@/lib/i18n';
 import { space, useColors } from '@/ui/theme';
 
 const SUPERSET_COLORS = ['#FFAA45', '#6AA8FF', '#FF6B9E', '#4ADE80', '#B98CFF'];
@@ -59,7 +60,7 @@ export default function WorkoutScreen() {
     if (done < total) {
       sheet.open({
         title: 'Finish workout?',
-        message: `${total - done} set${total - done === 1 ? '' : 's'} not ticked off will be dropped.`,
+        message: tr('{n} not ticked off will be dropped.', { n: plural(total - done, ['set', 'sets'], ['set', 'seturi', 'de seturi']) }),
         actions: [{ label: 'Finish', onPress: go }],
       });
       return;

@@ -1,10 +1,11 @@
+import { tr, translated } from './i18n';
 import type { Equipment, EquipmentAccess, Exercise } from './types';
 
 /** Gear a person can choose. "bodyweight" includes a pull-up bar and dip bars. */
 export type Gear = Exclude<Equipment, 'other'>;
 export const GEAR: Gear[] = ['barbell', 'dumbbell', 'cable', 'machine', 'kettlebell', 'band', 'bodyweight'];
 
-export const GEAR_LABEL: Record<Gear, string> = {
+export const GEAR_LABEL: Record<Gear, string> = translated({
   barbell: 'Barbell',
   dumbbell: 'Dumbbells',
   cable: 'Cables',
@@ -12,17 +13,17 @@ export const GEAR_LABEL: Record<Gear, string> = {
   kettlebell: 'Kettlebells',
   band: 'Bands',
   bodyweight: 'Bodyweight & bars',
-};
+});
 
 export type Favour = 'none' | 'free' | 'machines' | 'cables' | 'stable';
 
-export const FAVOUR_LABEL: Record<Favour, string> = {
+export const FAVOUR_LABEL: Record<Favour, string> = translated({
   none: 'Best for results',
   free: 'Free weights',
   machines: 'Machines',
   cables: 'Cables',
   stable: 'Machines & cables',
-};
+});
 
 /** Presets for the gear picker; "custom" is any other combination. */
 export const GEAR_PRESETS: { key: string; label: string; gear: Gear[] }[] = [
@@ -89,7 +90,7 @@ export function accessFromGear(gear: Gear[]): EquipmentAccess {
 
 export function gearSummary(gear: Gear[]): string {
   const preset = GEAR_PRESETS.find((p) => p.gear.length === gear.length && p.gear.every((g) => gear.includes(g)));
-  if (preset) return preset.label;
+  if (preset) return tr(preset.label);
   return gear.map((g) => GEAR_LABEL[g]).join(', ');
 }
 

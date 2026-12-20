@@ -12,6 +12,7 @@ import { exerciseHistory } from '@/lib/stats';
 import { MUSCLE_LABEL, MUSCLES, type Exercise } from '@/lib/types';
 import { useStore } from '@/store/store';
 import { Button, Chip, Icon, Pill, T } from '@/ui/kit';
+import { plural, tr } from '@/lib/i18n';
 import { space, useColors } from '@/ui/theme';
 
 export default function Picker() {
@@ -38,7 +39,7 @@ export default function Picker() {
     for (const e of results.slice(0, 120)) {
       const h = exerciseHistory(workouts, e.id)[0];
       const top = h?.sets.filter((s) => s.type !== 'warmup').sort((a, b) => (b.weightKg ?? 0) - (a.weightKg ?? 0))[0];
-      if (top) m.set(e.id, `Last: ${top.weightKg ? fmtWeight(top.weightKg, units) + ' × ' : ''}${top.reps ?? top.durationSec + 's'}`);
+      if (top) m.set(e.id, tr('Last:') + ` ${top.weightKg ? fmtWeight(top.weightKg, units) + ' × ' : ''}${top.reps ?? top.durationSec + 's'}`);
     }
     return m;
   }, [results, workouts, units]);
@@ -78,7 +79,7 @@ export default function Picker() {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Stack.Screen
         options={{
-          title: mode === 'replace' ? 'Replace exercise' : mode === 'browse' ? 'Exercises' : 'Add exercise',
+          title: tr(mode === 'replace' ? 'Replace exercise' : mode === 'browse' ? 'Exercises' : 'Add exercise'),
           headerRight: () => (
             <Pressable onPress={() => router.push('/custom-exercise')} accessibilityRole="button" accessibilityLabel="Create custom exercise" hitSlop={8}>
               <T color={c.tint}>New</T>
@@ -159,7 +160,7 @@ export default function Picker() {
       />
       {multi && picked.length > 0 && (
         <View style={{ position: 'absolute', left: space.lg, right: space.lg, bottom: insets.bottom + space.lg }}>
-          <Button title={`Add ${picked.length} exercise${picked.length > 1 ? 's' : ''}`} onPress={addPicked} />
+          <Button title={tr('Add {n}', { n: plural(picked.length, ['exercise', 'exercises'], ['exercițiu', 'exerciții', 'de exerciții']) })} onPress={addPicked} />
         </View>
       )}
     </View>

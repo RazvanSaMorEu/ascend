@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
+import { tr } from '@/lib/i18n';
 import { useStore } from '@/store/store';
 import { radius, space, type, useColors } from './theme';
 
@@ -36,11 +37,19 @@ export function haptic(kind: 'light' | 'medium' | 'success' | 'warning' = 'light
 }
 
 type TextProps = ComponentProps<typeof Text> & { v?: keyof typeof type; color?: string; weight?: TextStyle['fontWeight']; center?: boolean; tabular?: boolean };
-export function T({ v = 'body', color, weight, center, tabular, style, ...rest }: TextProps) {
+/** Plain string children are looked up in the language dictionary; anything else passes through. */
+function translateChildren(ch: ReactNode): ReactNode {
+  if (typeof ch === 'string') return tr(ch);
+  if (Array.isArray(ch)) return ch.map((x) => (typeof x === 'string' ? tr(x) : x));
+  return ch;
+}
+
+export function T({ v = 'body', color, weight, center, tabular, style, children, ...rest }: TextProps) {
   const c = useColors();
   return (
     <Text
       {...rest}
+      children={translateChildren(children)}
       style={[
         type[v],
         { color: color ?? c.text },
@@ -301,7 +310,7 @@ export function Field({
       <TextInput
         value={value}
         onChangeText={onChangeText}
-        placeholder={placeholder}
+        placeholder={placeholder ? tr(placeholder) : placeholder}
         placeholderTextColor={c.text3}
         keyboardType={keyboardType}
         secureTextEntry={secureTextEntry}

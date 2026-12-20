@@ -1,3 +1,4 @@
+import { translated } from './i18n';
 import { getExercise } from './exercises';
 import { type Gear, favourRank, fitsGear, gearFromAccess } from './gear';
 import { uid } from './math';
@@ -7,11 +8,11 @@ type Pattern =
   | 'squat' | 'hinge' | 'h_press' | 'incline_press' | 'v_press' | 'h_pull' | 'v_pull' | 'lateral' | 'rear_delt'
   | 'biceps' | 'triceps' | 'quad_iso' | 'ham_iso' | 'glute' | 'calves' | 'core' | 'chest_iso';
 
-export const PATTERN_LABEL: Record<Pattern, string> = {
+export const PATTERN_LABEL: Record<Pattern, string> = translated({
   squat: 'Squat', hinge: 'Hinge', h_press: 'Horizontal press', incline_press: 'Incline press', v_press: 'Overhead press',
   h_pull: 'Row', v_pull: 'Vertical pull', lateral: 'Side delts', rear_delt: 'Rear delts', biceps: 'Biceps', triceps: 'Triceps',
   quad_iso: 'Quads', ham_iso: 'Hamstrings', glute: 'Glutes', calves: 'Calves', core: 'Core', chest_iso: 'Chest fly',
-};
+});
 
 const PATTERN_MUSCLE: Record<Pattern, Muscle> = {
   squat: 'quads', hinge: 'hamstrings', h_press: 'chest', incline_press: 'chest', v_press: 'shoulders', h_pull: 'back',

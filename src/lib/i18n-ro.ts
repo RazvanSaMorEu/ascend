@@ -1,0 +1,198 @@
+/** Romanian UI text, keyed by the English string. Exercise names stay in English. */
+export const RO: Record<string, string> = {
+  // Tabs and screen titles
+  Today: 'Azi', History: 'Istoric', Ranks: 'Ranguri', Friends: 'Prieteni', You: 'Tu',
+  'Add exercise': 'Adaugă exercițiu', 'New exercise': 'Exercițiu nou', Workout: 'Antrenament', Program: 'Program',
+  'Build a program': 'Construiește un program', 'Gym tools': 'Unelte de sală', Settings: 'Setări', Bodyweight: 'Greutate corporală',
+  Exercises: 'Exerciții', 'Cloud & friends': 'Cloud și prieteni', Account: 'Cont', 'New challenge': 'Provocare nouă',
+  Challenge: 'Provocare', 'How ranks work': 'Cum funcționează rangurile', 'Replace exercise': 'Înlocuiește exercițiul',
+
+  // Muscles
+  Chest: 'Piept', Back: 'Spate', Shoulders: 'Umeri', Biceps: 'Biceps', Triceps: 'Triceps', Forearms: 'Antebrațe',
+  Quads: 'Cvadricepși', Hamstrings: 'Femurali', Glutes: 'Fesieri', Calves: 'Gambe', Core: 'Abdomen',
+
+  // Gear
+  Barbell: 'Bară', Dumbbells: 'Gantere', Cables: 'Cabluri', Machines: 'Aparate', Kettlebells: 'Kettlebell-uri', Bands: 'Benzi elastice',
+  'Bodyweight & bars': 'Greutate corporală și bare', 'Best for results': 'Cele mai bune rezultate', 'Free weights': 'Greutăți libere',
+  'Machines & cables': 'Aparate și cabluri', 'Full gym': 'Sală completă', 'Machines + cables': 'Aparate + cabluri',
+  'Machines only': 'Doar aparate', 'Cables only': 'Doar cabluri', 'Dumbbells only': 'Doar gantere', 'Home (bodyweight + bands)': 'Acasă (corp + benzi)',
+  'My gear': 'Echipamentul meu', 'When several exercises fit, prefer:': 'Când se potrivesc mai multe exerciții, preferă:',
+  'Or pick exactly what you have:': 'Sau alege exact ce ai:', 'Or pick exactly what you have (custom):': 'Sau alege exact ce ai (personalizat):',
+
+  // Patterns
+  Squat: 'Genuflexiune', Hinge: 'Îndoire din șold', 'Horizontal press': 'Împins orizontal', 'Incline press': 'Împins înclinat',
+  'Overhead press': 'Împins deasupra capului', Row: 'Ramat', 'Vertical pull': 'Tracțiune verticală', 'Side delts': 'Deltoid lateral',
+  'Rear delts': 'Deltoid posterior', 'Chest fly': 'Fluturări piept',
+
+  // Today
+  'Good morning': 'Bună dimineața', 'Good afternoon': 'Bună ziua', 'Good evening': 'Bună seara', 'IN PROGRESS': 'ÎN DESFĂȘURARE',
+  'UP NEXT': 'URMEAZĂ', DELOAD: 'DESCĂRCARE', '+1 REP': '+1 REP', 'Build your program': 'Construiește-ți programul',
+  '2 minutes. Fits your week, gear, injuries and weak spots.': '2 minute. Se potrivește cu săptămâna, echipamentul, accidentările și punctele tale slabe.',
+  Blank: 'Gol', Repeat: 'Repetă', Volume: 'Volum', Workouts: 'Antrenamente', 'this week': 'săptămâna asta', 'all time': 'total',
+  'Recent PRs': 'Recorduri recente', 'Hard sets per muscle': 'Seturi grele pe mușchi', '10–20 a week is the growth sweet spot.': '10–20 pe săptămână e zona ideală pentru creștere.',
+  'Open program': 'Deschide programul',
+
+  // Streak
+  'DAY STREAK': 'ZILE LA RÂND', 'Train today to start a streak': 'Antrenează-te azi ca să începi o serie',
+  'Trained today. Streak safe.': 'Te-ai antrenat azi. Seria e în siguranță.', 'Train today to keep your streak': 'Antrenează-te azi ca să păstrezi seria',
+  'Rest up to 2 days in a row': 'Odihnă până la 2 zile la rând', 'this week ': 'săptămâna asta ',
+
+  // Guide
+  'Hide guide': 'Ascunde ghidul', 'Form tips & demo': 'Sfaturi de execuție și demo', 'Hide form tips': 'Ascunde sfaturile',
+  'Show form tips': 'Arată sfaturile', SETUP: 'POZIȚIE', MOVEMENT: 'MIȘCARE', 'WATCH FOR': 'ATENȚIE LA', TEMPO: 'TEMPO',
+
+  // Exercise screen
+  'Exercise not found.': 'Exercițiul nu a fost găsit.', Favourite: 'Favorit', 'Skip in new plans': 'Sari peste în planuri noi',
+  'TODAY’S TARGET': 'ȚINTA DE AZI', 'LAST TIME': 'DATA TRECUTĂ', 'EST. 1RM BY SESSION': '1RM ESTIMAT PE SESIUNE',
+  'Est. 1RM': '1RM estimat', Heaviest: 'Cea mai mare greutate', 'Best volume': 'Cel mai bun volum', 'Longest hold': 'Cea mai lungă menținere',
+  'Most reps': 'Cele mai multe repetări', Sessions: 'Sesiuni', 'Top set': 'Cel mai bun set',
+  'Your rep maxes (estimated)': 'Maximele tale pe repetări (estimate)',
+  'Based on your best set. Handy for picking a weight for a new rep range.': 'Pe baza celui mai bun set. Util ca să alegi greutatea pentru alt număr de repetări.',
+  'Settings for this exercise': 'Setări pentru acest exercițiu', 'Rest timer': 'Cronometru de pauză',
+  'Weight jump when you progress': 'Creșterea greutății când progresezi', 'Friends leaderboard · est. 1RM': 'Clasament prieteni · 1RM estimat',
+  barbell: 'bară', dumbbell: 'gantere', cable: 'cablu', machine: 'aparat', kettlebell: 'kettlebell', band: 'bandă', bodyweight: 'corp', other: 'altele',
+  compound: 'compus', isolation: 'izolare',
+
+  // Exercise card / logger
+  'Exercise details & history': 'Detalii și istoric exercițiu', 'Add warm-up sets': 'Adaugă seturi de încălzire',
+  'Remove from superset': 'Scoate din superset', 'Superset with next exercise': 'Superset cu exercițiul următor',
+  'Add exercise to this superset': 'Adaugă exercițiu în acest superset', 'Move up': 'Mută în sus', 'Move down': 'Mută în jos',
+  'Remove exercise': 'Elimină exercițiul', 'Rest after each set': 'Pauză după fiecare set', 'Set type': 'Tip de set',
+  'Working set': 'Set de lucru', 'Warm-up (W)': 'Încălzire (W)', 'Drop set (D)': 'Drop set (D)', 'To failure (F)': 'Până la eșec (F)',
+  'Delete set': 'Șterge setul', SUPERSET: 'SUPERSET', SET: 'SET', PREV: 'ANTERIOR', 'Add set': 'Adaugă set', 'Drop set': 'Drop set',
+
+  // Workout
+  'Nothing logged yet': 'Nimic înregistrat încă', 'Tick off at least one set, or discard this workout.': 'Bifează cel puțin un set sau renunță la antrenament.',
+  'Discard workout': 'Renunță la antrenament', 'Finish workout?': 'Termini antrenamentul?', Finish: 'Termină',
+  'Discard workout?': 'Renunți la antrenament?', 'Everything logged in this session will be deleted.': 'Tot ce ai înregistrat în această sesiune va fi șters.',
+  Discard: 'Renunță', 'Minimise workout': 'Minimizează antrenamentul', 'Workout options': 'Opțiuni antrenament', 'Workout name': 'Numele antrenamentului',
+  'Notes (how you felt, sleep, gym…)': 'Notițe (cum te-ai simțit, somn, sală…)', 'Workout notes': 'Notițe antrenament',
+  'Deload week: weights are lighter on purpose. Recover now, beat your numbers next week.': 'Săptămână de descărcare: greutățile sunt mai mici intenționat. Recuperează-te acum, bate-ți recordurile săptămâna viitoare.',
+  'Empty workout': 'Antrenament gol', 'Add your first exercise. Ascend remembers your last numbers and fills them in.': 'Adaugă primul exercițiu. Ascend ține minte ultimele tale valori și le completează.',
+
+  // Program
+  'No program': 'Niciun program', 'Build one in two minutes. It adapts every session to what you lifted last time.': 'Construiește unul în două minute. Se adaptează la fiecare sesiune după ce ai ridicat data trecută.',
+  'Photos and form tips': 'Poze și sfaturi de execuție', 'Swap for any exercise…': 'Înlocuiește cu orice exercițiu…',
+  'One more set': 'Încă un set', 'One less set': 'Un set mai puțin', 'Rep range: lower (heavier)': 'Repetări: mai puține (mai greu)',
+  'Rep range: higher (lighter)': 'Repetări: mai multe (mai ușor)', 'Unmark favourite': 'Scoate de la favorite',
+  'Mark as favourite (programs pick it first)': 'Marchează ca favorit (programele îl aleg primul)', 'Remove from day': 'Scoate din zi',
+  Rebuild: 'Reconstruiește', 'Deload this week': 'Descărcare săptămâna asta', Remove: 'Elimină', 'Remove program?': 'Elimini programul?',
+  'You can still log freely. History and ranks stay.': 'Poți înregistra în continuare liber. Istoricul și rangurile rămân.', Extra: 'Extra',
+  'Tier 1 = main lift (heavy), 2 = secondary, 3 = accessory. Tap an exercise to swap or adjust it.': 'Nivel 1 = exercițiu principal (greu), 2 = secundar, 3 = accesoriu. Atinge un exercițiu ca să-l schimbi sau ajustezi.',
+  'Weights adjust every session: hit the top of the rep range on every set and it goes up. Every 6th week is a lighter deload week.': 'Greutățile se ajustează la fiecare sesiune: atinge limita de sus a repetărilor la fiecare set și greutatea crește. Fiecare a 6-a săptămână e una mai ușoară, de descărcare.',
+  'End deload': 'Încheie descărcarea', 'Start deload': 'Începe descărcarea',
+
+  // New program
+  Goal: 'Obiectiv', 'Build muscle': 'Masă musculară', 'Get stronger': 'Mai multă forță', 'Lose fat': 'Slăbire', General: 'General',
+  'Days per week': 'Zile pe săptămână', 'Full body: each muscle 2–3× a week.': 'Full body: fiecare mușchi de 2–3× pe săptămână.',
+  'Upper / Lower, twice each.': 'Superior / Inferior, de câte două ori.', 'Push / Pull / Legs + Upper / Lower.': 'Împins / Tras / Picioare + Superior / Inferior.',
+  'Push / Pull / Legs, twice.': 'Împins / Tras / Picioare, de două ori.', 'Minutes per session': 'Minute pe sesiune', Gear: 'Echipament',
+  'Injuries to work around': 'Accidentări de ocolit', Shoulder: 'Umăr', Elbow: 'Cot', Wrist: 'Încheietură', 'Lower back': 'Zona lombară',
+  Knee: 'Genunchi', Hip: 'Șold', 'Focus muscles (up to 3)': 'Mușchi prioritari (maxim 3)', 'Build program': 'Construiește programul',
+
+  // Settings
+  Profile: 'Profil', Name: 'Nume', Male: 'Bărbat', Female: 'Femeie', 'Birth year': 'Anul nașterii', Units: 'Unități',
+  Kilograms: 'Kilograme', Pounds: 'Livre', Logging: 'Înregistrare', 'Effort per set': 'Efort pe set', Off: 'Oprit',
+  'RIR = reps left in the tank (0 = failure). RPE = effort out of 10. Either makes progression smarter; leave off to keep logging fastest.': 'RIR = repetări rămase în rezervă (0 = eșec). RPE = efort din 10. Oricare face progresia mai inteligentă; lasă oprit pentru înregistrare cât mai rapidă.',
+  'Start rest timer automatically': 'Pornește automat cronometrul de pauză', 'Rest-over notification': 'Notificare la final de pauză',
+  'Alerts you when rest ends, even with the phone locked': 'Te anunță când se termină pauza, chiar și cu telefonul blocat',
+  'Keep screen on during workouts': 'Ecranul rămâne aprins la antrenament', Haptics: 'Vibrații', 'Default rest': 'Pauză implicită',
+  'Default rest between sets': 'Pauza implicită între seturi', 'Used by the plate calculator and warm-ups.': 'Folosite de calculatorul de discuri și la încălzire.',
+  'Your data': 'Datele tale',
+  'Everything is stored on this phone. Back up before deleting the app; sideloaded apps can be removed when the 7-day signature expires if you reinstall wrong.': 'Totul e salvat pe acest telefon. Fă o copie de rezervă înainte să ștergi aplicația; aplicațiile instalate prin sideload pot fi șterse când expiră semnătura de 7 zile dacă reinstalezi greșit.',
+  'Export backup (.json)': 'Exportă copia de rezervă (.json)', 'Export all sets (.csv)': 'Exportă toate seturile (.csv)', 'Import backup': 'Importă copia de rezervă',
+  'Import backup?': 'Imporți copia de rezervă?', 'This replaces the data on this phone with the backup file.': 'Asta înlocuiește datele de pe telefon cu cele din fișier.',
+  'Choose file': 'Alege fișierul', 'Erase everything': 'Șterge tot', 'Erase all data?': 'Ștergi toate datele?',
+  'Deletes every workout, your program and settings from this phone. This cannot be undone.': 'Șterge toate antrenamentele, programul și setările de pe acest telefon. Nu se poate anula.',
+  Language: 'Limbă', 'Follow phone': 'Ca telefonul', Widget: 'Widget', 'Status unavailable': 'Stare indisponibilă',
+  'Waiting for the widget to read your data': 'Se așteaptă ca widgetul să-ți citească datele', 'Awaiting widget': 'Se așteaptă widgetul',
+  'Widget not linked': 'Widget neconectat', 'Widget linked': 'Widget conectat',
+  'Tap to check again. Both the app and widget need the same shared storage after signing.': 'Atinge ca să verifici din nou. Aplicația și widgetul au nevoie de același spațiu comun după semnare.',
+
+  // Picker
+  New: 'Nou', 'Search 880+ exercises': 'Caută în peste 880 de exerciții', 'Search exercises': 'Caută exerciții',
+  'Create it as a custom exercise': 'Creează-l ca exercițiu personalizat', ADDED: 'ADĂUGAT', 'Create custom exercise': 'Creează exercițiu personalizat',
+
+  // History / ranks
+  Trends: 'Tendințe', 'No workouts yet': 'Niciun antrenament încă', 'Start a workout': 'Începe un antrenament',
+  'Weekly volume': 'Volum săptămânal', 'Sessions per week': 'Sesiuni pe săptămână', 'Overall · weighted across all muscles': 'General · ponderat pe toți mușchii',
+  STRONGEST: 'CEL MAI PUTERNIC', Unranked: 'Fără rang',
+
+  // Rest
+  'Rest over': 'Pauza s-a terminat', 'Subtract 15 seconds': 'Scade 15 secunde', 'Add 15 seconds': 'Adaugă 15 secunde', 'Skip rest': 'Sari peste pauză',
+
+  // Coaching written by the app
+  'Keep a steady breathing rhythm.': 'Păstrează un ritm de respirație constant.',
+  'Aim for gentle tension in a comfortable range.': 'Urmărește o tensiune ușoară, într-o amplitudine confortabilă.',
+  'Primary focus · ': 'Mușchi principal · ',
+  'Choose a stable starting position.': 'Alege o poziție de start stabilă.',
+  'Keep your movement consistent and check your position as you tire.': 'Păstrează mișcarea constantă și verifică-ți poziția când obosești.',
+  'Forcing a stretch beyond a comfortable range.': 'Forțarea întinderii peste o amplitudine confortabilă.',
+  'Starting too fast to keep a consistent rhythm.': 'Pornirea prea rapidă, fără un ritm constant.',
+  'Letting the stack pull you out of position on the return.': 'Lași greutatea să te tragă din poziție la revenire.',
+  'Losing contact with the supports or letting the weight crash down.': 'Pierzi contactul cu suporturile sau lași greutatea să cadă.',
+  'Changing your movement path as fatigue builds.': 'Îți schimbi traiectoria mișcării pe măsură ce obosești.',
+  'Choose a pace you can sustain.': 'Alege un ritm pe care îl poți menține.',
+  'Move gradually and keep breathing.': 'Mișcă-te treptat și continuă să respiri.',
+  'Hold only while you can maintain your position.': 'Menține doar cât îți poți păstra poziția.',
+  'Practise the sequence before adding speed or load.': 'Exersează succesiunea înainte să adaugi viteză sau greutate.',
+  'Keep the return controlled and avoid bouncing into the next rep.': 'Revino controlat și nu sări direct în repetarea următoare.',
+  'Check the attachment and pulley height. Test the cable path with a light setting.': 'Verifică accesoriul și înălțimea scripetelui. Testează traiectoria cablului cu o greutate mică.',
+  'Adjust the supports to fit your position. Try the movement with a light setting first.': 'Reglează suporturile după poziția ta. Încearcă mișcarea întâi cu o greutate mică.',
+  'Keep room around the weights for the full movement.': 'Păstrează spațiu în jurul greutăților pentru toată mișcarea.',
+  'Check that the load is even and the plates are secured.': 'Verifică dacă greutatea e egală pe ambele părți și discurile sunt fixate.',
+  'Check your grip and clear the space around the bell.': 'Verifică-ți priza și eliberează spațiul din jurul kettlebell-ului.',
+  'Check the band for tears and make sure any anchor is secure.': 'Verifică banda să nu fie ruptă și ancora să fie sigură.',
+
+  // Progression, templates, program days
+  'Hold for {a}–{b}s.': 'Menține {a}–{b} s.',
+  'Do as many clean reps as you can, up to {n}.': 'Fă câte repetări curate poți, până la {n}.',
+  'Pick a weight you can lift {n} times with about 2 reps left.': 'Alege o greutate pe care o poți ridica de {n} ori, cu vreo 2 repetări în rezervă.',
+  'First time.': 'Prima dată.',
+  'Last best {a}s. Aim for {b}s.': 'Cel mai bun timp: {a} s. Țintește {b} s.',
+  'All sets hit {n}+. Add a little weight, or do a harder variation.': 'Toate seturile au atins {n}+. Adaugă puțină greutate sau fă o variantă mai grea.',
+  'Beat last time: {r} reps.': 'Întrece data trecută: {r} repetări.',
+  'Deload week: lighter weight, fewer sets. Recover, then push again.': 'Săptămână de descărcare: greutate mai mică, mai puține seturi. Recuperează-te, apoi împinge din nou.',
+  'Stalled for 4 sessions. Drop 10% and build back up with more reps.': 'Stagnare de 4 sesiuni. Scade 10% și reconstruiește cu mai multe repetări.',
+  'Hit {n} reps on every set. Go up.': 'Ai făcut {n} repetări la fiecare set. Crește greutatea.',
+  'Hit {n}, but it was near failure. Same weight, make it smoother.': 'Ai atins {n}, dar aproape de eșec. Aceeași greutate, fă-o mai fluid.',
+  'Missed {n} reps last time. Same weight, get every set to {n}+.': 'Data trecută n-ai atins {n} repetări. Aceeași greutate, du fiecare set la {n}+.',
+  'Same weight, one more rep: aim for {n}.': 'Aceeași greutate, o repetare în plus: țintește {n}.',
+  'Rest day. {n} allowed.': 'Zi de odihnă. Încă {n}.',
+  'Photo {n}': 'Poza {n}',
+  'Diagram {n}': 'Schema {n}',
+  'est. 1RM {w}': '1RM estimat {w}',
+  'heaviest {w}': 'maxim {w}',
+  '{n} reps': '{n} repetări',
+  'volume {w}': 'volum {w}',
+  'TODAY · WEEK {n}': 'AZI · SĂPTĂMÂNA {n}',
+  '{n} exercises': '{n} exerciții',
+  '{n} sets': '{n} seturi',
+  '+{n} more': 'încă {n}',
+  'Start {name}': 'Începe {name}',
+  'Full Body A': 'Full Body A',
+  'Full Body B': 'Full Body B',
+  'Full Body C': 'Full Body C',
+  'Upper A': 'Superior A',
+  'Upper B': 'Superior B',
+  'Lower A': 'Inferior A',
+  'Lower B': 'Inferior B',
+  'Push': 'Împins',
+  'Pull': 'Tras',
+  'Legs': 'Picioare',
+  'Squat · Bench · Row': 'Genuflexiune · Împins · Ramat',
+  'Hinge · Incline · Pull-down': 'Îndoire · Înclinat · Tracțiune',
+  'Press · Squat · Row': 'Împins · Genuflexiune · Ramat',
+  'Bench · Row': 'Împins · Ramat',
+  'Incline · Pull-down': 'Înclinat · Tracțiune',
+  'Squat focus': 'Accent pe genuflexiuni',
+  'Hinge focus': 'Accent pe îndoire din șold',
+  'Chest · Shoulders · Triceps': 'Piept · Umeri · Triceps',
+  'Back · Biceps': 'Spate · Biceps',
+  'Quads · Hamstrings · Glutes': 'Cvadricepși · Femurali · Fesieri',
+  '{s} sets × {a}–{b}, rest {r}s': '{s} seturi × {a}–{b}, pauză {r} s', 'rest {r}s': 'pauză {r} s', 'Workout in progress': 'Antrenament în desfășurare',
+  'Swap for {name}': 'Înlocuiește cu {name}', 'Never program this (swap for {name})': 'Nu-l mai pune în program (înlocuiește cu {name})',
+  '{n} not ticked off will be dropped.': '{n} nebifate vor fi eliminate.', 'Add {n}': 'Adaugă {n}', 'Last:': 'Ultima dată:',
+  '{a}/{b} this week': '{a}/{b} săptămâna asta',
+  'TARGET {a}–{b} REPS': 'ȚINTĂ {a}–{b} REPETĂRI',
+};

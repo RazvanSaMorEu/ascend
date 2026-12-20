@@ -13,6 +13,7 @@ import { useStore } from '@/store/store';
 import { LineChart, PrBars } from '@/ui/charts';
 import { suggest } from '@/lib/progression';
 import { Card, Chip, Pill, Row, Screen, Section, Segmented, Stat, T } from '@/ui/kit';
+import { tr } from '@/lib/i18n';
 import { space, useColors } from '@/ui/theme';
 
 export default function ExerciseDetail() {
@@ -68,13 +69,13 @@ export default function ExerciseDetail() {
           <Card glow={c.tint} style={{ gap: space.md }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <T v="caption" color={c.tint} weight="700" style={{ letterSpacing: 1 }}>TODAY’S TARGET</T>
-              <Pill label={`TARGET ${tip.repMin}–${tip.repMax} REPS`} color={c.text2} outline />
+              <Pill label={tr('TARGET {a}–{b} REPS', { a: tip.repMin, b: tip.repMax })} color={c.text2} outline />
             </View>
             {Array.from({ length: tip.sets }, (_, i) => (
               <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
                 <T v="footnote" color={c.text3} weight="700" style={{ width: 44 }}>SET {i + 1}</T>
                 <T v="headline" tabular style={{ flex: 1 }}>
-                  {tip.weightKg ? `${fmtWeight(tip.weightKg, units)} × ${tip.reps ?? tip.repMin}` : tip.durationSec ? `${tip.durationSec}s` : `${tip.reps ?? tip.repMax} reps`}
+                  {tip.weightKg ? `${fmtWeight(tip.weightKg, units)} × ${tip.reps ?? tip.repMin}` : tip.durationSec ? `${tip.durationSec}s` : tr('{n} reps', { n: tip.reps ?? tip.repMax })}
                 </T>
                 {i === 0 && tip.kind === 'increase' && lastTop > 0 && tip.weightKg ? <Pill label={`+${fmtWeight(tip.weightKg - lastTop, units)}`} color={c.green} /> : null}
                 {i === 0 && tip.kind === 'reps' ? <Pill label="+1 REP" color={c.green} /> : null}

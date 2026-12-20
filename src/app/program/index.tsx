@@ -9,6 +9,7 @@ import { gearFromAccess, gearSummary } from '@/lib/gear';
 import { pickPrefs, useActiveWorkout, useStore } from '@/store/store';
 import { Button, Card, Empty, IconButton, Screen, T } from '@/ui/kit';
 import { useSheet } from '@/ui/sheet';
+import { tr } from '@/lib/i18n';
 import { space, useColors } from '@/ui/theme';
 
 export default function ProgramScreen() {
@@ -35,10 +36,10 @@ export default function ProgramScreen() {
     const alts = alternativesFor(slot.pattern, program.inputs, pickPrefs(a.prefs)).filter((id) => !day.slots.some(s => s.exerciseId === id)).slice(0, 4);
     sheet.open({
       title: exerciseName(slot.exerciseId),
-      message: `${slot.sets} sets × ${slot.repMin}–${slot.repMax}, rest ${slot.restSec}s`,
+      message: tr('{s} sets × {a}–{b}, rest {r}s', { s: slot.sets, a: slot.repMin, b: slot.repMax, r: slot.restSec }),
       actions: [
         { label: 'Photos and form tips', onPress: () => router.push({ pathname: '/exercise/[id]', params: { id: slot.exerciseId } }) },
-        ...alts.map((id) => ({ label: `Swap for ${exerciseName(id)}`, onPress: () => save(day.slots.map((s) => (s.id === slotId ? { ...s, exerciseId: id } : s))) })),
+        ...alts.map((id) => ({ label: tr('Swap for {name}', { name: exerciseName(id) }), onPress: () => save(day.slots.map((s) => (s.id === slotId ? { ...s, exerciseId: id } : s))) })),
         { label: 'Swap for any exercise…', onPress: () => router.push({ pathname: '/picker', params: { mode: 'slot', dayId, slotId } }) },
         { label: 'One more set', onPress: () => save(day.slots.map((s) => (s.id === slotId ? { ...s, sets: Math.min(8, s.sets + 1) } : s))) },
         ...(slot.sets > 1 ? [{ label: 'One less set', onPress: () => save(day.slots.map((s) => (s.id === slotId ? { ...s, sets: s.sets - 1 } : s))) }] : []),
@@ -50,7 +51,7 @@ export default function ProgramScreen() {
           onPress: () => a.setPrefs(slot.exerciseId, { favourite: !a.prefs[slot.exerciseId]?.favourite, avoid: false }),
         },
         ...(alts[0] ? [{
-          label: `Never program this (swap for ${exerciseName(alts[0])})`,
+          label: tr('Never program this (swap for {name})', { name: exerciseName(alts[0]) }),
           onPress: () => { a.setPrefs(slot.exerciseId, { avoid: true, favourite: false }); save(day.slots.map((s) => (s.id === slotId ? { ...s, exerciseId: alts[0] } : s))); },
         }] : []),
         { label: 'Remove from day', destructive: true, onPress: () => save(day.slots.filter((s) => s.id !== slotId)) },
@@ -107,14 +108,14 @@ export default function ProgramScreen() {
                     <Photo id={s.exerciseId}/>
                     <View style={{ flex: 1 }}>
                       <T v="subhead" numberOfLines={1}>{exerciseName(s.exerciseId)}</T>
-                      <T v="caption" color={c.text2}>{PATTERN_LABEL[s.pattern as keyof typeof PATTERN_LABEL] ?? 'Extra'} · rest {s.restSec}s</T>
+                      <T v="caption" color={c.text2}>{PATTERN_LABEL[s.pattern as keyof typeof PATTERN_LABEL] ?? tr('Extra')} · {tr('rest {r}s', { r: s.restSec })}</T>
                     </View>
                     <T v="subhead" color={c.text2} tabular>{s.sets} × {s.repMin}–{s.repMax}</T>
                   </Pressable>
                 ))}
                 <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
                   <Button
-                    title={active ? 'Workout in progress' : `Start ${d.name}`}
+                    title={active ? tr('Workout in progress') : tr('Start {name}', { name: tr(d.name) })}
                     disabled={!!active}
                     style={{ flex: 1 }}
                     onPress={() => {

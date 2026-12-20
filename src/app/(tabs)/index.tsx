@@ -16,6 +16,7 @@ import { StreakHero } from '@/ui/streak';
 import { RankBadge } from '@/ui/rank';
 import { useNow } from '@/ui/rest';
 import { Trophy } from '@/ui/art';
+import { getLang, tr } from '@/lib/i18n';
 import { space, useColors } from '@/ui/theme';
 
 export default function Today() {
@@ -45,7 +46,7 @@ export default function Today() {
       for (const p of prsInWorkout(workouts, w)) {
         out.push({
           name: exerciseName(p.exerciseId),
-          text: p.kind === 'e1rm' ? `est. 1RM ${fmtWeight(p.value, units)}` : p.kind === 'weight' ? `heaviest ${fmtWeight(p.value, units)}` : p.kind === 'reps' ? `${p.value} reps` : `volume ${fmtVolume(p.value, units)}`,
+          text: p.kind === 'e1rm' ? tr('est. 1RM {w}', { w: fmtWeight(p.value, units) }) : p.kind === 'weight' ? tr('heaviest {w}', { w: fmtWeight(p.value, units) }) : p.kind === 'reps' ? tr('{n} reps', { n: p.value }) : tr('volume {w}', { w: fmtVolume(p.value, units) }),
           date: w.startedAt,
         });
       }
@@ -79,7 +80,7 @@ export default function Today() {
       <View style={{ paddingTop: insets.top + space.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flex: 1, gap: space.xs }}>
           <T v="caption" color={c.text3} weight="700" style={{ letterSpacing: 1 }}>
-            {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
+            {new Date().toLocaleDateString(getLang() === 'ro' ? 'ro-RO' : undefined, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
           </T>
           <T v="largeTitle" numberOfLines={2}>{greet}{firstName ? `,\n${firstName}` : ''}</T>
         </View>
@@ -106,9 +107,9 @@ export default function Today() {
         <Card style={{ gap: space.lg }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <View style={{ flex: 1, gap: space.xs }}>
-              <T v="caption" color={c.tint} weight="700" style={{ letterSpacing: 1 }}>{program.deloadWeek ? 'DELOAD · ' : ''}TODAY · WEEK {program.weeksCompleted + 1}</T>
-              <T v="largeTitle">{nextDay.name}</T>
-              <T v="footnote" color={c.text2}>{nextDay.focus} · {nextDay.slots.length} exercises · ~{program.inputs.minutes} min</T>
+              <T v="caption" color={c.tint} weight="700" style={{ letterSpacing: 1 }}>{program.deloadWeek ? tr('DELOAD') + ' · ' : ''}{tr('TODAY · WEEK {n}', { n: program.weeksCompleted + 1 })}</T>
+              <T v="largeTitle">{tr(nextDay.name)}</T>
+              <T v="footnote" color={c.text2}>{tr(nextDay.focus)} · {tr('{n} exercises', { n: nextDay.slots.length })} · ~{program.inputs.minutes} min</T>
             </View>
             <Pressable onPress={() => router.push('/program')} accessibilityRole="button" accessibilityLabel="Open program" hitSlop={8} style={{ padding: space.sm, borderRadius: 999, backgroundColor: c.card2 }}>
               <Icon ios="list.bullet" web="list" size={18} color={c.text} />
@@ -124,9 +125,9 @@ export default function Today() {
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginLeft: 60 }}>
                   <T v="footnote" color={c.gold} weight="700" tabular>
-                    {sug.weightKg ? `${fmtWeight(sug.weightKg, units)} × ${sug.reps ?? s.repMin}` : sug.durationSec ? `${sug.durationSec}s` : sug.reps ? `${sug.reps} reps` : `${s.repMin}–${s.repMax} reps`}
+                    {sug.weightKg ? `${fmtWeight(sug.weightKg, units)} × ${sug.reps ?? s.repMin}` : sug.durationSec ? `${sug.durationSec}s` : sug.reps ? tr('{n} reps', { n: sug.reps }) : tr('{n} reps', { n: `${s.repMin}–${s.repMax}` })}
                   </T>
-                  <T v="footnote" color={c.text3} tabular>· {s.sets} sets</T>
+                  <T v="footnote" color={c.text3} tabular>· {tr('{n} sets', { n: s.sets })}</T>
                   {sug.kind === 'increase' && sug.weightKg && last ? <Pill label={`+${fmtWeight(sug.weightKg - last, units)}`} color={c.green} icon={{ ios: 'arrow.up', web: 'arrow_upward' }} /> : null}
                   {sug.kind === 'reps' && <Pill label="+1 REP" color={c.green} />}
                   {sug.kind === 'deload' && <Pill label="DELOAD" color={c.blue} />}
@@ -134,9 +135,9 @@ export default function Today() {
                 {i === 0 && sug.kind !== 'first' && <T v="caption" color={c.text2} style={{ marginLeft: 60 }}>{sug.reason}</T>}
               </View>
             ))}
-            {nextDay.slots.length > 5 && <T v="footnote" color={c.text3} style={{ marginLeft: 60 }}>+{nextDay.slots.length - 5} more</T>}
+            {nextDay.slots.length > 5 && <T v="footnote" color={c.text3} style={{ marginLeft: 60 }}>{tr('+{n} more', { n: nextDay.slots.length - 5 })}</T>}
           </View>
-          <Button title={`Start ${nextDay.name}`} icon={{ ios: 'play.fill', web: 'play_arrow' }} onPress={() => start({ day: nextDay })} />
+          <Button title={tr('Start {name}', { name: tr(nextDay.name) })} icon={{ ios: 'play.fill', web: 'play_arrow' }} onPress={() => start({ day: nextDay })} />
         </Card>
       )}
 
@@ -166,7 +167,7 @@ export default function Today() {
         ].map((x) => (
           <Card key={x.label} style={{ flex: 1, gap: space.xs }}>
             <T v="title2" tabular numberOfLines={1} adjustsFontSizeToFit>{x.value}</T>
-            <T v="caption" color={c.text3} weight="700" style={{ letterSpacing: 1 }}>{x.label.toUpperCase()} · {x.sub.toUpperCase()}</T>
+            <T v="caption" color={c.text3} weight="700" style={{ letterSpacing: 1 }}>{tr(x.label).toUpperCase()} · {tr(x.sub).toUpperCase()}</T>
           </Card>
         ))}
       </View>

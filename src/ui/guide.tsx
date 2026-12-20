@@ -7,6 +7,7 @@ import { coachingFor } from '@/lib/coach';
 import { getExercise } from '@/lib/exercises';
 import type { Exercise } from '@/lib/types';
 import { Chip, T } from './kit';
+import { plural, tr } from '@/lib/i18n';
 import { useColors } from './theme';
 
 // Side or front views for movements without source photography.
@@ -62,7 +63,7 @@ export function Guide({ex,compact=false}:{ex:Exercise;compact?:boolean}) {
       {!!(ex.images.length || poses[ex.id]) && <>
         <Photo id={ex.id} large frame={frame}/>
         <View style={{flexDirection:'row',gap:8}}>
-          {[0,1].map(i=><Chip key={i} label={(ex.images.length?'Photo ':'Diagram ')+(i+1)} selected={frame===i} onPress={()=>setFrame(i)}/>)}
+          {[0,1].map(i=><Chip key={i} label={tr(ex.images.length?'Photo {n}':'Diagram {n}',{n:i+1})} selected={frame===i} onPress={()=>setFrame(i)}/>)}
         </View>
       </>}
       <T v="headline" color={c.tint}>{tips.feel}</T>

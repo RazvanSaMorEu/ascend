@@ -1,3 +1,5 @@
+import { translated } from './i18n';
+
 export type Muscle =
   | 'chest' | 'back' | 'shoulders' | 'biceps' | 'triceps' | 'forearms'
   | 'quads' | 'hamstrings' | 'glutes' | 'calves' | 'core';
@@ -7,10 +9,13 @@ export const MUSCLES: Muscle[] = [
   'quads', 'hamstrings', 'glutes', 'calves', 'core',
 ];
 
-export const MUSCLE_LABEL: Record<Muscle, string> = {
+const MUSCLE_LABEL_EN: Record<Muscle, string> = {
   chest: 'Chest', back: 'Back', shoulders: 'Shoulders', biceps: 'Biceps', triceps: 'Triceps',
   forearms: 'Forearms', quads: 'Quads', hamstrings: 'Hamstrings', glutes: 'Glutes', calves: 'Calves', core: 'Core',
 };
+
+/** Muscle names in the current language. */
+export const MUSCLE_LABEL = translated(MUSCLE_LABEL_EN);
 
 export type Equipment = 'barbell' | 'dumbbell' | 'cable' | 'machine' | 'kettlebell' | 'band' | 'bodyweight' | 'other';
 export type LoadType = 'weight' | 'bodyweight' | 'timed' | 'cardio';
@@ -102,6 +107,8 @@ export type Settings = {
   platesKg: number[];
   platesLb: number[];
   restNotifications: boolean;
+  /** UI language; unset means follow the phone. */
+  lang?: 'en' | 'ro';
 };
 
 export type ProgramSlot = {
