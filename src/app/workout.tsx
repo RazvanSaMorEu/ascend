@@ -60,7 +60,7 @@ export default function WorkoutScreen() {
     if (done < total) {
       sheet.open({
         title: 'Finish workout?',
-        message: tr('{n} not ticked off will be dropped.', { n: plural(total - done, ['set', 'sets'], ['set', 'seturi', 'de seturi']) }),
+        message: plural(total - done, ['set not ticked off will be dropped.', 'sets not ticked off will be dropped.'], ['set nebifat va fi eliminat.', 'seturi nebifate vor fi eliminate.', 'de seturi nebifate vor fi eliminate.']),
         actions: [{ label: 'Finish', onPress: go }],
       });
       return;

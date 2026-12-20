@@ -15,7 +15,7 @@ const MUSCLE_LABEL_EN: Record<Muscle, string> = {
 };
 
 /** Muscle names in the current language. */
-export const MUSCLE_LABEL = translated(MUSCLE_LABEL_EN);
+export const MUSCLE_LABEL = translated(MUSCLE_LABEL_EN, 'muscle');
 
 export type Equipment = 'barbell' | 'dumbbell' | 'cable' | 'machine' | 'kettlebell' | 'band' | 'bodyweight' | 'other';
 export type LoadType = 'weight' | 'bodyweight' | 'timed' | 'cardio';

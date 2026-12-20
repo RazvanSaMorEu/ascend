@@ -9,6 +9,7 @@ import { fmtWeight, fromDisplay, toDisplay } from '@/lib/math';
 import { useStore } from '@/store/store';
 import { Chip, Field, Row, Screen, Section, Segmented, T } from '@/ui/kit';
 import { useSheet } from '@/ui/sheet';
+import { tr, uiLocale } from '@/lib/i18n';
 import { space, useColors } from '@/ui/theme';
 
 export default function Settings() {
@@ -86,7 +87,7 @@ export default function Settings() {
         />
       </Section>
 
-      <Section title={`Plates you have (${s.units})`} footer="Used by the plate calculator and warm-ups.">
+      <Section title={tr('Plates you have ({u})', { u: s.units })} footer="Used by the plate calculator and warm-ups.">
         <View style={{ padding: space.md, gap: space.md }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {allPlates.map((p) => (
@@ -102,7 +103,7 @@ export default function Settings() {
             ))}
           </View>
           <Field
-            label={`Bar weight (${s.units})`}
+            label={tr('Bar weight ({u})', { u: s.units })}
             value={String(Math.round(toDisplay(s.barKg, s.units) * 10) / 10)}
             onChangeText={(t) => {
               const v = parseFloat(t.replace(',', '.'));
@@ -124,7 +125,7 @@ export default function Settings() {
             sheet.confirm('Import backup?', 'This replaces the data on this phone with the backup file.', 'Choose file', async () => {
               try {
                 const n = await importBackup();
-                if (n >= 0) setMsg(`Imported ${n} workouts.`);
+                if (n >= 0) setMsg(tr('Imported {n} workouts.', { n }));
               } catch (e) {
                 setMsg(e instanceof Error ? e.message : String(e));
               }
@@ -152,7 +153,7 @@ function WidgetSection() {
   const detail = !st
     ? 'Status unavailable'
     : ok
-      ? st.receivedAt ? 'Last widget data confirmed · ' + new Date(st.receivedAt).toLocaleString() : 'Waiting for the widget to read your data'
+      ? st.receivedAt ? tr('Last widget data confirmed · ') + new Date(st.receivedAt).toLocaleString(uiLocale()) : 'Waiting for the widget to read your data'
       : `Not linked. Profile groups: ${st.profileGroups.join(', ') || 'none'}; keychain: ${st.keychainGroup || 'none'}`;
   return (
     <Section

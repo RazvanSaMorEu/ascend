@@ -16,7 +16,7 @@ import { StreakHero } from '@/ui/streak';
 import { RankBadge } from '@/ui/rank';
 import { useNow } from '@/ui/rest';
 import { Trophy } from '@/ui/art';
-import { getLang, tr } from '@/lib/i18n';
+import { tr, uiLocale } from '@/lib/i18n';
 import { space, useColors } from '@/ui/theme';
 
 export default function Today() {
@@ -80,7 +80,7 @@ export default function Today() {
       <View style={{ paddingTop: insets.top + space.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flex: 1, gap: space.xs }}>
           <T v="caption" color={c.text3} weight="700" style={{ letterSpacing: 1 }}>
-            {new Date().toLocaleDateString(getLang() === 'ro' ? 'ro-RO' : undefined, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
+            {new Date().toLocaleDateString(uiLocale(), { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
           </T>
           <T v="largeTitle" numberOfLines={2}>{greet}{firstName ? `,\n${firstName}` : ''}</T>
         </View>

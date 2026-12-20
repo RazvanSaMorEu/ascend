@@ -10,6 +10,7 @@ import { useAuthUser } from '@/sync/hooks';
 import { age, useStore } from '@/store/store';
 import { Card, Icon, Row, Screen, Section, Stat, T } from '@/ui/kit';
 import { RankBadge } from '@/ui/rank';
+import { tr } from '@/lib/i18n';
 import { space, useColors } from '@/ui/theme';
 
 export default function Me() {
@@ -45,12 +46,12 @@ export default function Me() {
         <View style={{ flexDirection: 'row', gap: space.md }}>
           <Stat label="Workouts" value={String(done.length)} />
           <Stat label="Lifted" value={fmtVolume(done.reduce((t, w) => t + workoutVolume(w), 0), units)} />
-          <Stat label="Streak" value={`${weeklyStreak(workouts)} wk`} />
+          <Stat label="Streak" value={tr('{n} wk', { n: weeklyStreak(workouts) })} />
         </View>
       </Card>
 
       <Section title="Training">
-        <Row title="Program" subtitle={program ? `${program.name} · week ${program.weeksCompleted + 1}` : 'Not set up'} left={icon('list.bullet.clipboard', 'assignment', '#5E5CE6')} onPress={() => router.push(program ? '/program' : '/program/new')} />
+        <Row title="Program" subtitle={program ? `${tr('{n}-day {split}', { n: program.days.length, split: tr(program.split) })} · ${tr('week {n}', { n: program.weeksCompleted + 1 })}` : 'Not set up'} left={icon('list.bullet.clipboard', 'assignment', '#5E5CE6')} onPress={() => router.push(program ? '/program' : '/program/new')} />
         <Row title="Exercise library" subtitle="880+ exercises, your custom ones, history" left={icon('dumbbell.fill', 'fitness_center', '#FF9500')} onPress={() => router.push('/library')} />
         <Row title="Bodyweight" value={fmtWeight(profile.bodyweightKg, units)} left={icon('scalemass.fill', 'monitor_weight', '#34C759')} onPress={() => router.push('/bodyweight')} />
         <Row title="Gym tools" subtitle="Plates, warm-ups, 1RM and % charts" left={icon('wrench.and.screwdriver.fill', 'handyman', '#8E8E93')} onPress={() => router.push('/tools')} />
@@ -59,7 +60,7 @@ export default function Me() {
       <Section title="Social">
         <Row
           title="Cloud & friends"
-          subtitle={user ? `Signed in as ${user.email}` : configured ? 'Connected, not signed in' : 'Off: data is on this phone only'}
+          subtitle={user ? tr('Signed in as {e}', { e: user.email ?? '' }) : configured ? tr('Connected, not signed in') : tr('Off: data is on this phone only')}
           left={icon('icloud.fill', 'cloud', '#0A84FF')}
           onPress={() => router.push('/cloud')}
         />

@@ -5,6 +5,7 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { fmtClock } from '@/lib/math';
 import { useStore } from '@/store/store';
 import { haptic, Icon, ProgressBar, T } from './kit';
+import { tr } from '@/lib/i18n';
 import { useColors } from './theme';
 
 if (Platform.OS !== 'web') {
@@ -37,7 +38,7 @@ export function useRestNotifications() {
       }
       if (cancelled) return;
       idRef.current = await Notifications.scheduleNotificationAsync({
-        content: { title: 'Rest over', body: `Next set: ${rest.label}`, sound: true },
+        content: { title: tr('Rest over'), body: tr('Next set: {l}', { l: rest.label }), sound: true },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: secs },
       });
     })().catch(() => {});

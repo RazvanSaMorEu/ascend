@@ -13,6 +13,7 @@ import { Button, Card, IconButton, Screen, Stat, T } from '@/ui/kit';
 import { RankBadge } from '@/ui/rank';
 import { useSheet } from '@/ui/sheet';
 import { Mark, Trophy } from '@/ui/art';
+import { plural, tr, uiLocale } from '@/lib/i18n';
 import { space, useColors } from '@/ui/theme';
 
 export default function Session() {
@@ -46,11 +47,11 @@ export default function Session() {
 
   const share = () => {
     const lines = [
-      `${w.name}: ${new Date(w.startedAt).toLocaleDateString()}`,
-      `${fmtDuration(workoutDuration(w))} · ${fmtVolume(workoutVolume(w), units)} · ${workingSets(w)} sets`,
+      `${w.name}: ${new Date(w.startedAt).toLocaleDateString(uiLocale())}`,
+      `${fmtDuration(workoutDuration(w))} · ${fmtVolume(workoutVolume(w), units)} · ${tr('{n} sets', { n: workingSets(w) })}`,
       '',
       ...w.exercises.map((e) => `${exerciseName(e.exerciseId)}: ${e.sets.filter((s) => s.type !== 'warmup').map((s) => (s.weightKg ? `${fmtWeight(s.weightKg, units, false)}×${s.reps}` : s.reps ? `${s.reps}` : `${s.durationSec}s`)).join(', ')}`),
-      ...(prs.length ? ['', `${prs.length} PR${prs.length > 1 ? 's' : ''} set`] : []),
+      ...(prs.length ? ['', plural(prs.length, ['PR set', 'PRs set'], ['record nou', 'recorduri noi', 'de recorduri noi'])] : []),
       '',
       'Logged with Ascend',
     ];
@@ -81,9 +82,9 @@ export default function Session() {
               <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: 'rgba(9,9,11,0.12)', alignItems: 'center', justifyContent: 'center' }}>
                 {prs.length ? <Trophy size={52} /> : <Mark size={46} color="#09090B" />}
               </View>
-              <T v="largeTitle" color={c.onTint} center>{prs.length ? `${prs.length} new PR${prs.length > 1 ? 's' : ''}` : rankUps.length ? 'Rank up!' : 'Session done'}</T>
+              <T v="largeTitle" color={c.onTint} center>{prs.length ? plural(prs.length, ['new PR', 'new PRs'], ['record nou', 'recorduri noi', 'de recorduri noi']) : rankUps.length ? 'Rank up!' : 'Session done'}</T>
               <T v="footnote" color={c.onTint} weight="700" center style={{ opacity: 0.7 }}>
-                {w.name.toUpperCase()} · {new Date(w.startedAt).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
+                {w.name.toUpperCase()} · {new Date(w.startedAt).toLocaleDateString(uiLocale(), { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
               </T>
             </View>
           </Pop>
@@ -113,7 +114,7 @@ export default function Session() {
               <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                 <T v="subhead" style={{ flex: 1 }} numberOfLines={1}>{exerciseName(p.exerciseId)}</T>
                 <T v="footnote" color={c.tint} weight="700">
-                  {p.kind === 'e1rm' ? `est. 1RM ${fmtWeight(p.value, units)}` : p.kind === 'weight' ? `${fmtWeight(p.value, units)} top set` : p.kind === 'reps' ? `${p.value} reps` : `${fmtVolume(p.value, units)} volume`}
+                  {p.kind === 'e1rm' ? tr('est. 1RM {w}', { w: fmtWeight(p.value, units) }) : p.kind === 'weight' ? tr('heaviest {w}', { w: fmtWeight(p.value, units) }) : p.kind === 'reps' ? tr('{n} reps', { n: p.value }) : tr('volume {w}', { w: fmtVolume(p.value, units) })}
                 </T>
               </View>
             ))}
@@ -128,7 +129,7 @@ export default function Session() {
                   <View key={s.id} style={{ flexDirection: 'row', gap: space.md }}>
                     <T v="subhead" color={s.type === 'warmup' ? c.orange : c.text2} style={{ width: 24 }}>{s.type === 'warmup' ? 'W' : s.type === 'drop' ? 'D' : s.type === 'failure' ? 'F' : i + 1 - we.sets.filter((x, j) => j < i && x.type === 'warmup').length}</T>
                     <T v="subhead" tabular style={{ flex: 1 }}>
-                      {s.durationSec ? `${s.durationSec}s` : `${s.weightKg ? fmtWeight(s.weightKg, units) + ' × ' : ''}${s.reps ?? 0} reps`}
+                      {s.durationSec ? `${s.durationSec}s` : `${s.weightKg ? fmtWeight(s.weightKg, units) + ' × ' : ''}${tr('{n} reps', { n: s.reps ?? 0 })}`}
                       {s.rir != null ? ` · ${s.rir} RIR` : s.rpe != null ? ` · RPE ${s.rpe}` : ''}
                     </T>
                   </View>

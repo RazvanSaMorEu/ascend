@@ -13,7 +13,7 @@ import { useStore } from '@/store/store';
 import { LineChart, PrBars } from '@/ui/charts';
 import { suggest } from '@/lib/progression';
 import { Card, Chip, Pill, Row, Screen, Section, Segmented, Stat, T } from '@/ui/kit';
-import { tr } from '@/lib/i18n';
+import { tr, uiLocale } from '@/lib/i18n';
 import { space, useColors } from '@/ui/theme';
 
 export default function ExerciseDetail() {
@@ -45,7 +45,7 @@ export default function ExerciseDetail() {
   const points = [...hist].reverse().map((h) => ({
     x: h.date,
     y: metric === 'e1rm' ? toDisplay(h.e1rm, units) : metric === 'top' ? toDisplay(h.topKg, units) : toDisplay(h.volume, units),
-    label: new Date(h.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }),
+    label: new Date(h.date).toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short' }),
   })).filter((p) => p.y > 0);
 
   return (
@@ -98,7 +98,7 @@ export default function ExerciseDetail() {
             <T v="caption" color={c.text3} weight="700" style={{ letterSpacing: 1 }}>EST. 1RM BY SESSION</T>
             <PrBars
               values={[...hist].slice(0, 8).reverse().map((h) => toDisplay(h.e1rm, units))}
-              labels={[...hist].slice(0, 8).reverse().map((h) => new Date(h.date).toLocaleDateString(undefined, { day: 'numeric', month: 'numeric' }))}
+              labels={[...hist].slice(0, 8).reverse().map((h) => new Date(h.date).toLocaleDateString(uiLocale(), { day: 'numeric', month: 'numeric' }))}
               format={(v) => `${Math.round(v)}`}
               color={c.tint}
             />
@@ -139,7 +139,7 @@ export default function ExerciseDetail() {
         {weighted && bestE1 > 0 && (
           <Section title="Your rep maxes (estimated)" footer="Based on your best set. Handy for picking a weight for a new rep range.">
             {[1, 3, 5, 8, 10, 12].map((r) => (
-              <Row key={r} title={`${r} rep${r > 1 ? 's' : ''}`} value={fmtWeight(fromDisplay(Math.round(toDisplay(weightFor(bestE1, r), units) * 2) / 2, units), units)} />
+              <Row key={r} title={tr('{n} reps', { n: r })} value={fmtWeight(fromDisplay(Math.round(toDisplay(weightFor(bestE1, r), units) * 2) / 2, units), units)} />
             ))}
           </Section>
         )}
@@ -160,7 +160,7 @@ export default function ExerciseDetail() {
           {weighted && (
             <Row
               title="Weight jump when you progress"
-              value={prefs?.incrementKg ? fmtWeight(prefs.incrementKg, units) : 'Auto'}
+              value={prefs?.incrementKg ? fmtWeight(prefs.incrementKg, units) : tr('Auto')}
               onPress={() => {
                 const opts = units === 'kg' ? [0, 1, 1.25, 2, 2.5, 5] : [0, 2.5, 5, 10].map((v) => fromDisplay(v, 'lb'));
                 const cur = prefs?.incrementKg ?? 0;
@@ -176,7 +176,7 @@ export default function ExerciseDetail() {
             {hist.slice(0, 30).map((h) => (
               <Row
                 key={h.workoutId + h.date}
-                title={new Date(h.date).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
+                title={new Date(h.date).toLocaleDateString(uiLocale(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
                 subtitle={h.sets
                   .filter((s) => s.type !== 'warmup')
                   .map((s) => (s.durationSec ? `${s.durationSec}s` : `${s.weightKg ? fmtWeight(s.weightKg, units, false) + '×' : ''}${s.reps}`))

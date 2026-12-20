@@ -9,6 +9,7 @@ import { finished, workingSets, workoutDuration, workoutVolume, weeklyVolumeSeri
 import { useStore } from '@/store/store';
 import { BarChart } from '@/ui/charts';
 import { Button, Card, Empty, Screen, Segmented, T } from '@/ui/kit';
+import { plural, tr, uiLocale } from '@/lib/i18n';
 import { space, useColors } from '@/ui/theme';
 
 export default function History() {
@@ -23,7 +24,7 @@ export default function History() {
   const months = useMemo(() => {
     const m = new Map<string, typeof done>();
     for (const w of done) {
-      const k = new Date(w.startedAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+      const k = new Date(w.startedAt).toLocaleDateString(uiLocale(), { month: 'long', year: 'numeric' });
       m.set(k, [...(m.get(k) ?? []), w]);
     }
     return [...m];
@@ -46,7 +47,7 @@ export default function History() {
             <T v="headline">Weekly volume</T>
             <BarChart
               values={series.map((s) => s.volume)}
-              labels={series.map((s) => `Week of ${new Date(s.week).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`)}
+              labels={series.map((s) => tr('Week of {d}', { d: new Date(s.week).toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short' }) }))}
               format={(v) => fmtVolume(v, units)}
             />
           </Card>
@@ -54,7 +55,7 @@ export default function History() {
             <T v="headline">Sessions per week</T>
             <BarChart
               values={series.map((s) => s.sessions)}
-              labels={series.map((s) => `Week of ${new Date(s.week).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`)}
+              labels={series.map((s) => tr('Week of {d}', { d: new Date(s.week).toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short' }) }))}
               format={(v) => `${v} session${v === 1 ? '' : 's'}`}
               color={c.greenFill}
             />
@@ -66,7 +67,7 @@ export default function History() {
       {view === 'list' &&
         months.map(([month, list]) => (
           <View key={month} style={{ gap: space.sm }}>
-            <T v="footnote" color={c.text2} style={{ marginLeft: space.lg, textTransform: 'uppercase' }}>{month} · {list.length} workouts</T>
+            <T v="footnote" color={c.text2} style={{ marginLeft: space.lg, textTransform: 'uppercase' }}>{month} · {plural(list.length, ['workout', 'workouts'], ['antrenament', 'antrenamente', 'de antrenamente'])}</T>
             {list.map((w) => {
               const best = w.exercises
                 .map((e) => ({ id: e.exerciseId, s: e.sets.filter((x) => x.type !== 'warmup').sort((a, b) => (b.weightKg ?? 0) - (a.weightKg ?? 0))[0] }))
@@ -77,12 +78,12 @@ export default function History() {
                     <View style={{ flex: 1 }}>
                       <T v="headline" numberOfLines={1}>{w.name}</T>
                       <T v="footnote" color={c.text2}>
-                        {new Date(w.startedAt).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })} · {fmtDuration(workoutDuration(w))}
+                        {new Date(w.startedAt).toLocaleDateString(uiLocale(), { weekday: 'short', day: 'numeric', month: 'short' })} · {fmtDuration(workoutDuration(w))}
                       </T>
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
                       <T v="subhead" tabular>{fmtVolume(workoutVolume(w), units)}</T>
-                      <T v="footnote" color={c.text2}>{workingSets(w)} sets</T>
+                      <T v="footnote" color={c.text2}>{tr('{n} sets', { n: workingSets(w) })}</T>
                     </View>
                   </View>
                   <View style={{ gap: 2 }}>

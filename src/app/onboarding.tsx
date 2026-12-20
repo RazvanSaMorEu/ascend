@@ -14,6 +14,7 @@ import { MUSCLE_LABEL, MUSCLES } from '@/lib/types';
 import { useStore } from '@/store/store';
 import { Button, Chip, Field, ProgressBar, Segmented, T, Icon } from '@/ui/kit';
 import { RankBadge } from '@/ui/rank';
+import { getLang, plural, tr } from '@/lib/i18n';
 import { space, useColors } from '@/ui/theme';
 
 const STEPS = ['welcome', 'name', 'body', 'goal', 'experience', 'schedule', 'setup', 'baseline', 'done'] as const;
@@ -236,7 +237,7 @@ export default function Onboarding() {
             </View>
             <OptionCard
               title={wantProgram ? 'Build me a program ✓' : 'Build me a program'}
-              subtitle={`${days} days, ${minutes} min, adapts every session`}
+              subtitle={tr('{d} days, {m} min, adapts every session', { d: days, m: minutes })}
               selected={wantProgram}
               onPress={() => setWantProgram(!wantProgram)}
             />

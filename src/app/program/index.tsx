@@ -10,6 +10,7 @@ import { pickPrefs, useActiveWorkout, useStore } from '@/store/store';
 import { Button, Card, Empty, IconButton, Screen, T } from '@/ui/kit';
 import { useSheet } from '@/ui/sheet';
 import { tr } from '@/lib/i18n';
+import { MUSCLE_LABEL } from '@/lib/types';
 import { space, useColors } from '@/ui/theme';
 
 export default function ProgramScreen() {
@@ -36,7 +37,7 @@ export default function ProgramScreen() {
     const alts = alternativesFor(slot.pattern, program.inputs, pickPrefs(a.prefs)).filter((id) => !day.slots.some(s => s.exerciseId === id)).slice(0, 4);
     sheet.open({
       title: exerciseName(slot.exerciseId),
-      message: tr('{s} sets × {a}–{b}, rest {r}s', { s: slot.sets, a: slot.repMin, b: slot.repMax, r: slot.restSec }),
+      message: tr('{n} sets × {a}–{b}, rest {r}s', { n: slot.sets, a: slot.repMin, b: slot.repMax, r: slot.restSec }),
       actions: [
         { label: 'Photos and form tips', onPress: () => router.push({ pathname: '/exercise/[id]', params: { id: slot.exerciseId } }) },
         ...alts.map((id) => ({ label: tr('Swap for {name}', { name: exerciseName(id) }), onPress: () => save(day.slots.map((s) => (s.id === slotId ? { ...s, exerciseId: id } : s))) })),
@@ -62,10 +63,10 @@ export default function ProgramScreen() {
   return (
     <Screen>
       <Card>
-        <T v="title2">{program.name}</T>
+        <T v="title2">{tr('{n}-day {split}', { n: program.days.length, split: tr(program.split) })}</T>
         <T v="footnote" color={c.text2}>
-          Week {program.weeksCompleted + 1}{program.deloadWeek ? ' · deload week' : ''} · {program.inputs.minutes} min sessions
-          {program.inputs.focus.length ? ` · focus: ${program.inputs.focus.join(', ')}` : ''}
+          {tr('Week {n}', { n: program.weeksCompleted + 1 })}{program.deloadWeek ? ' · ' + tr('deload week') : ''} · {tr('{n} min sessions', { n: program.inputs.minutes })}
+          {program.inputs.focus.length ? ` · ${tr('focus')}: ${program.inputs.focus.map((m) => MUSCLE_LABEL[m]).join(', ')}` : ''}
           {` · ${gearSummary(program.inputs.gear?.length ? program.inputs.gear : gearFromAccess(program.inputs.equipment))}`}
         </T>
         <T v="footnote" color={c.text2}>
@@ -95,9 +96,9 @@ export default function ProgramScreen() {
           <Card key={d.id}>
             <Pressable onPress={() => setOpen(expanded ? null : d.id)} style={{ flexDirection: 'row', alignItems: 'center' }} accessibilityRole="button">
               <View style={{ flex: 1 }}>
-                <T v="caption" color={next ? c.tint : c.text2}>DAY {di + 1}{next ? ' · UP NEXT' : ''}</T>
+                <T v="caption" color={next ? c.tint : c.text2}>{tr('DAY {n}', { n: di + 1 })}{next ? ' · ' + tr('UP NEXT') : ''}</T>
                 <T v="headline">{d.name}</T>
-                <T v="footnote" color={c.text2}>{d.focus} · {d.slots.length} exercises</T>
+                <T v="footnote" color={c.text2}>{tr(d.focus)} · {tr('{n} exercises', { n: d.slots.length })}</T>
               </View>
               <T color={c.text3}>{expanded ? '▾' : '▸'}</T>
             </Pressable>

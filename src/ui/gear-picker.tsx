@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import { FAVOUR_LABEL, GEAR, GEAR_LABEL, GEAR_PRESETS, type Favour, type Gear } from '@/lib/gear';
 import { Chip, T } from './kit';
+import { tr } from '@/lib/i18n';
 import { useColors } from './theme';
 
 const same = (a: Gear[], b: Gear[]) => a.length === b.length && a.every((g) => b.includes(g));
@@ -21,7 +22,7 @@ export function GearPicker({ gear, onGear, favour, onFavour }: { gear: Gear[]; o
           <Chip key={p.key} label={p.label} selected={preset?.key === p.key} onPress={() => onGear(p.gear)} />
         ))}
       </View>
-      <T v="footnote" color={c.text2}>Or pick exactly what you have{preset ? '' : ' (custom)'}:</T>
+      <T v="footnote" color={c.text2}>{tr(preset ? 'Or pick exactly what you have:' : 'Or pick exactly what you have (custom):')}</T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {GEAR.map((g) => (
           <Chip key={g} label={GEAR_LABEL[g]} selected={gear.includes(g)} onPress={() => toggle(g)} color={c.blue} />

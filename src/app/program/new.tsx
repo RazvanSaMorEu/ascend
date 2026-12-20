@@ -10,6 +10,7 @@ import { MUSCLE_LABEL, MUSCLES } from '@/lib/types';
 import { age, pickPrefs, useStore } from '@/store/store';
 import { GearPicker } from '@/ui/gear-picker';
 import { Button, Chip, Screen, T } from '@/ui/kit';
+import { tr } from '@/lib/i18n';
 import { space, useColors } from '@/ui/theme';
 
 export default function NewProgram() {
@@ -38,7 +39,7 @@ export default function NewProgram() {
 
   return (
     <Screen>
-      {existing && <T v="footnote" color={c.orange}>This replaces “{existing.name}”. Your workout history and ranks stay.</T>}
+      {existing && <T v="footnote" color={c.orange}>{tr('This replaces “{name}”. Your workout history and ranks stay.', { name: tr('{n}-day {split}', { n: existing.days.length, split: tr(existing.split) }) })}</T>}
       <T v="headline">Goal</T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {([['muscle', 'Build muscle'], ['strength', 'Get stronger'], ['lose_fat', 'Lose fat'], ['general', 'General']] as const).map(([v, l]) => (
@@ -65,7 +66,7 @@ export default function NewProgram() {
         ))}
       </View>
       <T v="headline">Focus muscles (up to 3)</T>
-      {autoWeak.length > 0 && <T v="footnote" color={c.text2}>Pre-selected from your lowest ranks: {autoWeak.map((m) => MUSCLE_LABEL[m]).join(', ')}.</T>}
+      {autoWeak.length > 0 && <T v="footnote" color={c.text2}>{tr('Pre-selected from your lowest ranks: {m}.', { m: autoWeak.map((m) => MUSCLE_LABEL[m]).join(', ') })}</T>}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {MUSCLES.map((m) => (
           <Chip key={m} label={MUSCLE_LABEL[m]} selected={focus.includes(m)} onPress={() => setFocus((x) => (x.includes(m) ? x.filter((y) => y !== m) : x.length >= 3 ? x : [...x, m]))} />

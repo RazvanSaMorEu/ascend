@@ -8,6 +8,7 @@
 import { getExercise } from './exercises';
 import { e1rm, rirOf } from './math';
 import type { Exercise, Muscle, Sex, Workout } from './types';
+import { tr } from './i18n';
 import { MUSCLES } from './types';
 
 type Levels = [number, number, number, number, number];
@@ -172,13 +173,13 @@ export function rankFromScore(score: number): Rank {
   const t = Math.min(6, Math.floor(s));
   const tier = TIERS[t];
   if (t === 6) {
-    return { score: s, tier, division: '', label: 'Ascendant', progress: Math.min(1, s - 6), nextLabel: null };
+    return { score: s, tier, division: '', label: tr('Ascendant'), progress: Math.min(1, s - 6), nextLabel: null };
   }
   const frac = s - t;
   const d = Math.min(2, Math.floor(frac * 3));
   const progress = frac * 3 - d;
-  const nextLabel = d < 2 ? `${tier} ${DIV[d + 1]}` : t + 1 === 6 ? 'Ascendant' : `${TIERS[t + 1]} III`;
-  return { score: s, tier, division: DIV[d], label: `${tier} ${DIV[d]}`, progress, nextLabel };
+  const nextLabel = d < 2 ? `${tr(tier)} ${DIV[d + 1]}` : t + 1 === 6 ? tr('Ascendant') : `${tr(TIERS[t + 1])} III`;
+  return { score: s, tier, division: DIV[d], label: `${tr(tier)} ${DIV[d]}`, progress, nextLabel };
 }
 
 export type Body = { sex: Sex; bodyweightKg: number; age: number };

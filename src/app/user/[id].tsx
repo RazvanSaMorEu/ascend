@@ -11,6 +11,7 @@ import { useStore } from '@/store/store';
 import { Button, Card, Row, Screen, Section, Stat, T } from '@/ui/kit';
 import { BodyMap, RankBadge } from '@/ui/rank';
 import { useSheet } from '@/ui/sheet';
+import { plural, tr, uiLocale } from '@/lib/i18n';
 import { space, useColors } from '@/ui/theme';
 
 export default function UserProfile() {
@@ -50,11 +51,11 @@ export default function UserProfile() {
         {(data?.s.length ?? 0) > 0 && (
           <Section title="Recent workouts">
             {data!.s.map((s) => (
-              <Row key={s.id} title={s.title} subtitle={`${new Date(s.started_at).toLocaleDateString()} · ${fmtDuration(s.duration_sec)} · ${s.sets} sets${s.prs.length ? ` · ${s.prs.length} PR${s.prs.length > 1 ? 's' : ''}` : ''}`} value={fmtVolume(s.volume_kg, units)} />
+              <Row key={s.id} title={s.title} subtitle={`${new Date(s.started_at).toLocaleDateString(uiLocale())} · ${fmtDuration(s.duration_sec)} · ${tr('{n} sets', { n: s.sets })}${s.prs.length ? ` · ${plural(s.prs.length, ['PR', 'PRs'], ['record', 'recorduri', 'de recorduri'])}` : ''}`} value={fmtVolume(s.volume_kg, units)} />
             ))}
           </Section>
         )}
-        <Button title="Remove friend" kind="plain" onPress={() => sheet.confirm('Remove friend?', `You and @${p.username} will stop seeing each other's workouts.`, 'Remove', async () => { await removeFriend(id); })} />
+        <Button title="Remove friend" kind="plain" onPress={() => sheet.confirm('Remove friend?', tr('You and @{u} will stop seeing each other’s workouts.', { u: p.username }), 'Remove', async () => { await removeFriend(id); })} />
       </Screen>
       {sheet.element}
     </>

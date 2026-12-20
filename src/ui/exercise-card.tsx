@@ -11,6 +11,7 @@ import type { SetType, WorkSet, WorkoutExercise } from '@/lib/types';
 import { useStore } from '@/store/store';
 import { haptic, Icon, IconButton, T } from './kit';
 import type { useSheet } from './sheet';
+import { tr } from '@/lib/i18n';
 import { radius, space, useColors } from './theme';
 
 const TYPE_LABEL: Record<SetType, string> = { normal: '', warmup: 'W', drop: 'D', failure: 'F' };
@@ -72,7 +73,7 @@ export const ExerciseCard = memo(function ExerciseCard({ workoutId, we, index, c
           : []),
         { label: we.supersetId ? 'Remove from superset' : 'Superset with next exercise', onPress: () => a.toggleSuperset(workoutId, we.id) },
         { label: 'Add exercise to this superset', onPress: () => router.push({ pathname: '/picker', params: { mode: 'superset', workoutId, weId: we.id } }) },
-        ...(!editing ? [{ label: `Rest time (${we.restSec ?? a.prefs[we.exerciseId]?.restSec ?? a.settings.defaultRestSec}s)`, onPress: () => restMenu() }] : []),
+        ...(!editing ? [{ label: tr('Rest time ({s}s)', { s: we.restSec ?? a.prefs[we.exerciseId]?.restSec ?? a.settings.defaultRestSec }), onPress: () => restMenu() }] : []),
         ...(index > 0 ? [{ label: 'Move up', onPress: () => a.moveExercise(workoutId, we.id, -1) }] : []),
         ...(index < count - 1 ? [{ label: 'Move down', onPress: () => a.moveExercise(workoutId, we.id, 1) }] : []),
         { label: 'Remove exercise', destructive: true, onPress: () => a.removeExercise(workoutId, we.id) },

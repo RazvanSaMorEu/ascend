@@ -1,3 +1,4 @@
+import { uiLocale } from './i18n';
 import type { Units, WorkSet } from './types';
 
 export const LB_PER_KG = 2.20462;
@@ -19,7 +20,7 @@ export function fmtVolume(kg: number, units: Units): string {
   const v = toDisplay(kg, units);
   if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M ${units}`;
   if (v >= 10_000) return `${(v / 1000).toFixed(1)}k ${units}`;
-  return `${Math.round(v).toLocaleString()} ${units}`;
+  return `${Math.round(v).toLocaleString(uiLocale())} ${units}`;
 }
 export function fmtDuration(sec: number): string {
   const s = Math.max(0, Math.round(sec));

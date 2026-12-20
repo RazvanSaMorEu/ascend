@@ -12,7 +12,7 @@ export const PATTERN_LABEL: Record<Pattern, string> = translated({
   squat: 'Squat', hinge: 'Hinge', h_press: 'Horizontal press', incline_press: 'Incline press', v_press: 'Overhead press',
   h_pull: 'Row', v_pull: 'Vertical pull', lateral: 'Side delts', rear_delt: 'Rear delts', biceps: 'Biceps', triceps: 'Triceps',
   quad_iso: 'Quads', ham_iso: 'Hamstrings', glute: 'Glutes', calves: 'Calves', core: 'Core', chest_iso: 'Chest fly',
-});
+}, 'pattern');
 
 const PATTERN_MUSCLE: Record<Pattern, Muscle> = {
   squat: 'quads', hinge: 'hamstrings', h_press: 'chest', incline_press: 'chest', v_press: 'shoulders', h_pull: 'back',

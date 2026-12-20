@@ -13,7 +13,7 @@ export const GEAR_LABEL: Record<Gear, string> = translated({
   kettlebell: 'Kettlebells',
   band: 'Bands',
   bodyweight: 'Bodyweight & bars',
-});
+}, 'gear');
 
 export type Favour = 'none' | 'free' | 'machines' | 'cables' | 'stable';
 
@@ -23,7 +23,7 @@ export const FAVOUR_LABEL: Record<Favour, string> = translated({
   machines: 'Machines',
   cables: 'Cables',
   stable: 'Machines & cables',
-});
+}, 'gear');
 
 /** Presets for the gear picker; "custom" is any other combination. */
 export const GEAR_PRESETS: { key: string; label: string; gear: Gear[] }[] = [

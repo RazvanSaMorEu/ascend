@@ -10,6 +10,7 @@ import { syncNow } from '@/sync/sync';
 import { useStore } from '@/store/store';
 import { Button, Card, Field, Row, Screen, Section, T } from '@/ui/kit';
 import { useSheet } from '@/ui/sheet';
+import { tr, uiLocale } from '@/lib/i18n';
 import { space, useColors } from '@/ui/theme';
 
 const STEPS = [
@@ -37,7 +38,7 @@ export default function Cloud() {
     const u = normalizeUrl(url);
     try {
       const res = await fetch(`${u}/auth/v1/health`, { headers: { apikey: key.trim() } });
-      if (!res.ok) throw new Error(`Server answered ${res.status}. Check the URL and anon key.`);
+      if (!res.ok) throw new Error(tr('Server answered {s}. Check the URL and anon key.', { s: res.status }));
       useStore.getState().setCloud({ url: u, anonKey: key.trim() });
       setStatus('Connected ✓');
       if (!user) router.push('/auth');
@@ -52,14 +53,14 @@ export default function Cloud() {
     setBusy(true);
     const r = await syncNow();
     setBusy(false);
-    setStatus(r.ok ? `Synced: ${r.pushed} up, ${r.pulled} down` : `Sync failed: ${r.error}`);
+    setStatus(r.ok ? tr('Synced: {a} up, {b} down', { a: r.pushed, b: r.pulled }) : tr('Sync failed: {e}', { e: String(r.error) }));
   };
 
   return (
     <Screen>
       {user ? (
         <>
-          <Section title="Account" footer={lastSyncAt ? `Last synced ${new Date(lastSyncAt).toLocaleString()}` : 'Not synced yet'}>
+          <Section title="Account" footer={lastSyncAt ? tr('Last synced {d}', { d: new Date(lastSyncAt).toLocaleString(uiLocale()) }) : 'Not synced yet'}>
             <Row title={user.email ?? 'Signed in'} subtitle={cloud?.url.replace('https://', '')} />
             <Row title="Sync now" onPress={sync} chevron={false} />
             <Row

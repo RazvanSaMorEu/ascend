@@ -22,12 +22,12 @@ export function StreakHero({
   const c = useColors();
   const lit = streak.alive && streak.days > 0;
   const status = !lit
-    ? 'Train today to start a streak'
+    ? tr('Train today to start a streak')
     : streak.trainedToday
-      ? 'Trained today. Streak safe.'
+      ? tr('Trained today. Streak safe.')
       : streak.restLeft > 0
-        ? tr('Rest day. {n} allowed.', { n: plural(streak.restLeft, ['more rest day', 'more rest days'], ['zi de odihnă rămasă', 'zile de odihnă rămase', 'de zile de odihnă rămase']) })
-        : 'Train today to keep your streak';
+        ? tr('Rest day. {n} allowed.', { n: plural(streak.restLeft, ['more rest day', 'more rest days'], ['zi de pauză', 'zile de pauză', 'de zile de pauză']) })
+        : tr('Train today to keep your streak');
   const urgent = lit && !streak.trainedToday && streak.restLeft === 0;
   const todayIdx = days.length - 1;
 

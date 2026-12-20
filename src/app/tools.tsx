@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { e1rm, fromDisplay, platesPerSide, roundTo, toDisplay, warmupSets, weightFor } from '@/lib/math';
 import { useStore } from '@/store/store';
 import { Card, Field, Row, Screen, Section, Segmented, T } from '@/ui/kit';
+import { tr } from '@/lib/i18n';
 import { space, useColors } from '@/ui/theme';
 
 const PLATE_COLOR: Record<number, string> = { 25: '#D70015', 20: '#0A60FF', 15: '#E0B000', 10: '#248A3D', 5: '#F2F2F7', 2.5: '#1C1C1E', 1.25: '#8E8E93', 45: '#0A60FF', 35: '#E0B000', 0.5: '#aaa' };
@@ -30,8 +31,8 @@ export default function Tools() {
       <Segmented options={[{ label: 'Plates', value: 'plates' }, { label: 'Warm-up', value: 'warmup' }, { label: '1RM & %', value: 'max' }]} value={tool} onChange={setTool} />
       {tool !== 'max' && (
         <View style={{ flexDirection: 'row', gap: space.md }}>
-          <Field label={`Target (${u})`} value={target} onChangeText={setTarget} keyboardType="decimal-pad" style={{ flex: 2 }} />
-          <Field label={`Bar (${u})`} value={bar} onChangeText={setBar} keyboardType="decimal-pad" style={{ flex: 1 }} />
+          <Field label={tr('Target ({u})', { u })} value={target} onChangeText={setTarget} keyboardType="decimal-pad" style={{ flex: 2 }} />
+          <Field label={tr('Bar ({u})', { u })} value={bar} onChangeText={setBar} keyboardType="decimal-pad" style={{ flex: 1 }} />
         </View>
       )}
 
@@ -61,7 +62,7 @@ export default function Tools() {
           {warm.length ? warm.map((x, i) => {
             const d = roundTo(toDisplay(x.weightKg, u), step / 2);
             const p = platesPerSide(d, barV, u === 'kg' ? s.platesKg : s.platesLb).used;
-            return <Row key={i} title={`${d} ${u} × ${x.reps}`} subtitle={p.length ? `${p.join(' + ')} per side` : 'Empty bar'} />;
+            return <Row key={i} title={`${d} ${u} × ${x.reps}`} subtitle={p.length ? tr('{p} per side', { p: p.join(' + ') }) : 'Empty bar'} />;
           }) : <Row title="Light enough: no warm-up ramp needed" />}
         </Section>
       )}
@@ -69,7 +70,7 @@ export default function Tools() {
       {tool === 'max' && (
         <>
           <View style={{ flexDirection: 'row', gap: space.md }}>
-            <Field label={`Weight (${u})`} value={w} onChangeText={setW} keyboardType="decimal-pad" style={{ flex: 1 }} />
+            <Field label={tr('Weight ({u})', { u })} value={w} onChangeText={setW} keyboardType="decimal-pad" style={{ flex: 1 }} />
             <Field label="Reps" value={r} onChangeText={(t) => setR(t.replace(/\D/g, ''))} keyboardType="number-pad" style={{ flex: 1 }} />
           </View>
           <Card style={{ alignItems: 'center' }}>

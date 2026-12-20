@@ -8,6 +8,7 @@ import { challenges, getChallenge, joinChallenge, leaveChallenge, standings } fr
 import { useStore } from '@/store/store';
 import { Button, Card, ProgressBar, Row, Screen, Section, T } from '@/ui/kit';
 import { useNow } from '@/ui/rest';
+import { plural, tr, uiLocale } from '@/lib/i18n';
 import { useColors } from '@/ui/theme';
 
 export default function ChallengeScreen() {
@@ -40,10 +41,10 @@ export default function ChallengeScreen() {
           <T v="title2">{ch.title}</T>
           <T v="subhead" color={c.text2}>
             {{ volume: 'Most volume lifted', sessions: 'Most sessions', sets: 'Most hard sets' }[ch.metric]} ·{' '}
-            {new Date(start).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} – {new Date(end).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
+            {new Date(start).toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short' })} – {new Date(end).toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short' })}
           </T>
           <ProgressBar value={(now - start) / (end - start)} />
-          <T v="footnote" color={c.text2}>{over ? 'Finished' : `${Math.ceil((end - now) / 864e5)} days left`}</T>
+          <T v="footnote" color={c.text2}>{over ? 'Finished' : plural(Math.ceil((end - now) / 864e5), ['day left', 'days left'], ['zi rămasă', 'zile rămase', 'de zile rămase'])}</T>
           {!data.joined && !over && <Button title="Join challenge" onPress={async () => { await joinChallenge(id); reload(); }} />}
         </Card>
         {data.joined && (
@@ -51,7 +52,7 @@ export default function ChallengeScreen() {
             {data.st.map((s, i) => (
               <Row
                 key={s.user_id}
-                title={`${i < 3 && s.score > 0 ? '' : `${i + 1}. `}${s.user_id === user?.id ? 'You' : s.display_name || s.username}`}
+                title={`${i < 3 && s.score > 0 ? '' : `${i + 1}. `}${s.user_id === user?.id ? tr('You (me)') : s.display_name || s.username}`}
                 left={i < 3 && s.score > 0 ? <Medal place={(i + 1) as 1 | 2 | 3} size={30} /> : undefined}
                 subtitle={`@${s.username}`}
                 value={fmt(s.score)}

@@ -15,6 +15,7 @@ import { useStore } from '@/store/store';
 import { Button, Card, Chip, Empty, Field, Icon, Row, Section, Segmented, T } from '@/ui/kit';
 import { RankBadge } from '@/ui/rank';
 import { Flame, Trophy } from '@/ui/art';
+import { plural, tr, uiLocale } from '@/lib/i18n';
 import { space, useColors } from '@/ui/theme';
 
 type Tab = 'feed' | 'board' | 'challenges';
@@ -128,14 +129,14 @@ function FeedCard({ item, meId, units, mine, onReact }: { item: FeedItem; meId: 
         <View style={{ flex: 1 }}>
           <T v="headline">{item.user_id === meId ? 'You' : item.profile?.display_name || item.profile?.username}</T>
           <T v="footnote" color={c.text2}>
-            {new Date(item.started_at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })} · {fmtDuration(item.duration_sec)}
+            {new Date(item.started_at).toLocaleDateString(uiLocale(), { weekday: 'short', day: 'numeric', month: 'short' })} · {fmtDuration(item.duration_sec)}
           </T>
         </View>
       </Pressable>
       <T v="title3">{item.title}</T>
       <View style={{ flexDirection: 'row', gap: space.lg }}>
         <T v="subhead" color={c.text2}>{fmtVolume(item.volume_kg, units)}</T>
-        <T v="subhead" color={c.text2}>{item.sets} sets</T>
+        <T v="subhead" color={c.text2}>{tr('{n} sets', { n: item.sets })}</T>
         <T v="subhead" color={c.text2}>{item.exercises.length} exercises</T>
       </View>
       {item.prs.length > 0 && (
@@ -208,7 +209,7 @@ function Board({ meId }: { meId: string }) {
         {sorted.map(({ p, v }, i) => (
           <Row
             key={p.id}
-            title={`${i + 1}. ${p.id === meId ? 'You' : p.display_name || p.username}`}
+            title={`${i + 1}. ${p.id === meId ? tr('You (me)') : p.display_name || p.username}`}
             subtitle={`@${p.username}`}
             left={<RankBadge rank={rankFromScore(metric === 'volume' || metric === 'streak' ? p.overall_score : v)} size={32} />}
             value={metric === 'volume' ? fmtVolume(v, units) : metric === 'streak' ? `${v} wk` : rankFromScore(v).label}
@@ -278,7 +279,7 @@ function Challenges() {
             <Row
               key={ch.id}
               title={ch.title}
-              subtitle={`${metricLabel[ch.metric]} · ends ${new Date(ch.ends_at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}${ch.joined ? '' : ' · tap to join'}`}
+              subtitle={`${tr(metricLabel[ch.metric])} · ${tr('ends {d}', { d: new Date(ch.ends_at).toLocaleDateString(uiLocale(), { weekday: 'short', day: 'numeric', month: 'short' }) })}${ch.joined ? '' : ' · ' + tr('tap to join')}`}
               onPress={() => router.push({ pathname: '/challenge/[id]', params: { id: ch.id } })}
             />
           ))}
